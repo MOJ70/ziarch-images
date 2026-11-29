@@ -355,3 +355,11 @@ blockquote.pull cite { display: block; margin-top: 14px; font: 400 10px/1.6 var(
   .slide .tag { position: static; display: flex; }
   .lightbox { padding-left: 12px; padding-right: 12px; }
 }
+
+/* home: who the site belongs to */
+.slides { position: relative; }
+.home-intro { position: absolute; z-index: 5; top: calc(var(--header-h) + 6px); left: var(--gutter-l); display: grid; gap: 4px; color: #fff; font: 400 11px/1.5 var(--font-mono); letter-spacing: .24em; text-transform: uppercase; text-shadow: 0 1px 10px rgba(0,0,0,.55); pointer-events: none; }
+.home-intro p:last-child { color: #d6d6d6; }
+@media (max-width: 600px) {
+  .home-intro { position: static; padding: 6px var(--gutter-l) 18px; background: var(--ink); text-shadow: none; font-size: 10px; letter-spacing: .2em; }
+}
