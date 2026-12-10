@@ -363,3 +363,17 @@ blockquote.pull cite { display: block; margin-top: 14px; font: 400 10px/1.6 var(
 @media (max-width: 600px) {
   .home-intro { position: static; padding: 6px var(--gutter-l) 18px; background: var(--ink); text-shadow: none; font-size: 10px; letter-spacing: .2em; }
 }
+
+/* photo grid and self-changing album (project pages) */
+.figs.figs-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; align-items: start; }
+.figs.figs-grid figcaption { display: none; }
+.sec-text ul { margin: 1.1em 0 0; padding-left: 1.1em; }
+.sec-text li + li { margin-top: .5em; }
+figure.album { display: block; margin: 0; }
+.album-stage { position: relative; aspect-ratio: 3 / 2; background: #0d0d0d; overflow: hidden; }
+.album-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s ease; pointer-events: none; }
+.album-stage img.on { opacity: 1; pointer-events: auto; }
+.album-stage button { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 72px; padding: 0; border: 0; background: none; color: #fff; font: 300 34px/1 var(--font-body, sans-serif); text-shadow: 0 0 12px rgba(0,0,0,.9); opacity: .8; cursor: pointer; }
+.album-stage .a-prev { left: 0; } .album-stage .a-next { right: 0; }
+.album-cap { display: flex; justify-content: space-between; gap: 16px; margin: 12px 0 0; font: 400 10.5px/1.6 var(--font-mono); letter-spacing: .12em; color: var(--fg-3); }
+.album-cap .i { flex: none; }

@@ -31,7 +31,7 @@
       var fc = im.closest('figure').querySelector('figcaption');
       var t = fc ? fc.textContent.replace(/^\s*\d+\s*/, '') : (im.alt || '');
       im.classList.add('zoomable');
-      return { el: im, src: im.currentSrc || im.getAttribute('src'), title: t, meta: '' };
+      return { el: im, src: im.currentSrc || im.getAttribute('src') || im.getAttribute('data-src'), title: t, meta: '' };
     }));
     var img = box.querySelector('img');
     var cap = box.querySelector('.cap');
@@ -78,4 +78,37 @@
       if (!im.complete) { im.style.opacity = '0'; im.style.transition = 'opacity .6s ease'; im.addEventListener('load', function () { im.style.opacity = '1'; }); }
     });
   }
+})();
+
+(function () {
+  var albums = Array.prototype.slice.call(document.querySelectorAll('.album'));
+  albums.forEach(function (al) {
+    var imgs = Array.prototype.slice.call(al.querySelectorAll('.album-stage img'));
+    if (!imgs.length) return;
+    var cap = al.querySelector('.album-cap .c'), idx = al.querySelector('.album-cap .i');
+    var at = 0, timer = null, paused = false, seen = false;
+    var two = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var load = function (i) { var im = imgs[(i + imgs.length) % imgs.length]; if (!im.getAttribute('src')) im.setAttribute('src', im.getAttribute('data-src')); };
+    var show = function (i) {
+      at = (i + imgs.length) % imgs.length;
+      load(at); load(at + 1);
+      imgs.forEach(function (im, k) { im.classList.toggle('on', k === at); });
+      if (cap) cap.textContent = imgs[at].alt;
+      if (idx) idx.textContent = two(at + 1) + ' / ' + two(imgs.length);
+    };
+    var run = function () {
+      if (timer) clearInterval(timer);
+      timer = setInterval(function () { if (!paused && seen && document.visibilityState !== 'hidden') show(at + 1); }, 4000);
+    };
+    al.querySelector('.a-prev').addEventListener('click', function (e) { e.stopPropagation(); show(at - 1); run(); });
+    al.querySelector('.a-next').addEventListener('click', function (e) { e.stopPropagation(); show(at + 1); run(); });
+    al.addEventListener('mouseenter', function () { paused = true; });
+    al.addEventListener('mouseleave', function () { paused = false; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { seen = en[0].isIntersecting; if (seen) show(at); }, { threshold: 0.2 }).observe(al);
+    } else { seen = true; show(0); }
+    if (cap) cap.textContent = imgs[0].alt;
+    if (idx) idx.textContent = '01 / ' + two(imgs.length);
+    run();
+  });
 })();
