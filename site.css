@@ -226,10 +226,10 @@ blockquote.pull cite { display: block; margin-top: 14px; font: 400 10px/1.6 var(
 .menu details .sublink a { padding-left: 18px; color: var(--fg-2); }
 
 /* about */
-.about-top { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: start; }
+.about-top { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: start; }
 .about-top .col { display: grid; gap: 26px; min-width: 0; }
 .portrait { display: grid; gap: 12px; }
-.portrait img { width: 100%; filter: grayscale(1); }
+.portrait img { width: 100%; height: auto; }
 .about-photo { display: grid; gap: 12px; }
 .about-photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; }
 .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
@@ -313,7 +313,7 @@ blockquote.pull cite { display: block; margin-top: 14px; font: 400 10px/1.6 var(
   .burger { display: block; }
   .brand .word { font-size: 18px; letter-spacing: .2em; }
   .about-top { grid-template-columns: 1fr; }
-  .about-top .portrait { order: -1; max-width: 420px; }
+  .about-top .portrait { order: -1; }
   .about-photo img { aspect-ratio: auto; }
   .intro-row { grid-template-columns: 1fr; gap: 36px; }
   .figs.figs-2 { grid-template-columns: 1fr; }
