@@ -1,9 +1,9 @@
 {
- "version": "v20261213-0318",
- "pages": 68,
+ "version": "v20261213-0533",
+ "pages": 74,
  "width": 792.0,
  "height": 612.0,
- "source": "MoJ Portfolio 2026 - Letter v5 (no CV).pdf",
+ "source": "MoJ Portfolio 2026 - Letter v6 (no CV).pdf",
  "pdf": "",
  "chapters": [
   [
@@ -30,103 +30,110 @@
   [
    10,
    "02",
+   "Living Archive",
+   "A plant-based DNA archive and place of farewell",
+   "2026 · Syracuse University"
+  ],
+  [
+   14,
+   "03",
    "Out of Order",
    "Dossier of an ínfimal: a passive device that regulates a recurring leak",
    "2026 · Syracuse University"
   ],
   [
-   12,
-   "03",
+   18,
+   "04",
    "Los Angeles Olympic Museum",
    "Building as network: the Olympic timeline as a continuous ramp",
    "2026 · Syracuse University"
   ],
   [
-   16,
-   "04",
+   22,
+   "05",
    "Los Angeles Station",
    "Building as node: an E Line station under one folded roof",
    "2026 · Syracuse University"
   ],
   [
-   20,
-   "05",
+   26,
+   "06",
    "Saleria",
    "Aggregation and salt: a salt shed and performance space",
    "2025 · Syracuse University"
   ],
   [
-   26,
-   "06",
+   32,
+   "07",
    "Shelter",
    "Performative bodies: a shelter for two on the Erie Canal trail",
    "2025 · Syracuse University"
   ],
   [
-   28,
-   "07",
+   34,
+   "08",
    "Performative Vessels",
    "A behavioral vessel that transforms as it is filled with salt",
    "2025 · Syracuse University"
   ],
   [
-   29,
-   "08",
+   35,
+   "09",
    "Endemic Architecture",
    "Media I: reading Bolles + Wilson through drawing and analysis",
    "2025 · Syracuse University"
   ],
   [
-   30,
-   "09",
+   36,
+   "10",
    "Porta Verde",
    "Spatial design and environmental performance in a mixed-use urban prototype",
    "2024 · Politecnico di Milano"
   ],
   [
-   40,
-   "10",
+   46,
+   "11",
    "Harvesting the Future",
    "The Green Oasis: urban design and building renovation in San Cristoforo, Milan",
    "2024 · Politecnico di Milano"
   ],
   [
-   48,
-   "11",
+   54,
+   "12",
    "Sustainable Multidisciplinary Design",
    "Nodo Bovisa: a mixed-use extension designed with the IMM methodology",
    "2023 · Politecnico di Milano"
   ],
   [
-   52,
-   "12",
+   58,
+   "13",
    "Topo Bridge",
    "Digital simulation of natural morphogenesis through topology optimization",
    "2019 · Pars University"
   ],
   [
-   60,
-   "13",
+   66,
+   "14",
    "Esta",
    "Pedestrian bridge design based on aggregation architecture",
    "2018 · Pars University"
   ],
   [
-   64,
-   "14",
+   70,
+   "15",
    "Digitalized Versatile Mold",
    "A digitally driven mold for the heterogeneous production of facade bricks",
    "2018 · Pars University"
   ],
   [
-   66,
-   "15",
+   72,
+   "16",
    "Active Bending Gridshell",
    "Bending-Active Gridshells workshop: form found through elastic bending",
    "2017 · University of Tehran"
   ],
   [
-   67,
+   73,
    "0X",
    "Artworks",
    "Brass studies: patterns drawn by corrosion",
