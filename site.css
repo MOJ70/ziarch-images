@@ -230,6 +230,8 @@ blockquote.pull cite { display: block; margin-top: 14px; font: 400 10px/1.6 var(
 .about-top .col { display: grid; gap: 26px; min-width: 0; }
 .portrait { display: grid; gap: 12px; }
 .portrait img { width: 100%; filter: grayscale(1); }
+.about-photo { display: grid; gap: 12px; }
+.about-photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 40%; }
 .overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
 .overview-grid .sec-text { max-width: none; }
 @media (max-width: 900px) { .overview-grid { grid-template-columns: 1fr; gap: 32px; } }
@@ -312,6 +314,7 @@ blockquote.pull cite { display: block; margin-top: 14px; font: 400 10px/1.6 var(
   .brand .word { font-size: 18px; letter-spacing: .2em; }
   .about-top { grid-template-columns: 1fr; }
   .about-top .portrait { order: -1; max-width: 420px; }
+  .about-photo img { aspect-ratio: auto; }
   .intro-row { grid-template-columns: 1fr; gap: 36px; }
   .figs.figs-2 { grid-template-columns: 1fr; }
   .figs.figs-2 figure:first-child:nth-last-child(odd) { grid-column: auto; }
