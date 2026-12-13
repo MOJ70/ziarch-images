@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="Mojtaba Mohammadi — Portfolio 2026">
+<meta property="og:description" content="Architecture, computational design and structure–form integration. Turn the pages of the portfolio online.">
+<meta property="og:image" content="https://zistudio.art/portfolio/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://zistudio.art/portfolio/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/site/favicon.png" sizes="64x64" type="image/png">
+<link rel="apple-touch-icon" href="../img/site/apple-touch-icon.png">
+<title>Portfolio 2026 — Mojtaba Mohammadi</title>
+<meta name="description" content="Portfolio 2026 of Mojtaba Mohammadi: architecture, computational design and structure–form integration.">
+<meta name="theme-color" content="#111113">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a printed portfolio laid on a lit table
+   IDEA a real hardcover book: dark boards, printed endpapers, soft paper pages, page block thickness that moves as you read
+   PICTURE the book itself, as large as the screen allows, under one soft light
+   COLOUR graphite stage #111113, paper white, boards #1c1c20, sage #a9ab88 from the portfolio's own colour bars
+   TYPE Barlow Condensed (the portfolio's tall letter-spaced lettering) + Barlow
+   LAYOUT laptop: slim title bar, book centred, scrubber bar below; phone and tablet: same order, swipe to turn */
+:root{color-scheme:dark;--bg:#111113;--bar:#0b0b0c;--ink:#eceae4;--mute:#9a9890;--line:#2a2a2e;--sage:#a9ab88;--board:#1c1c20;--t:.85s;--ease:cubic-bezier(.45,.05,.35,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,a.tb{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-decoration:none}
+.bar{display:flex;align-items:center;gap:16px;background:var(--bar);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) max(2.5vw,16px,env(safe-area-inset-right,0px)) 10px max(2.5vw,16px,env(safe-area-inset-left,0px));position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;min-width:0}
+.brand img{width:30px;height:30px;filter:invert(1);mix-blend-mode:screen;flex:none}
+.brand b{display:block;font:500 19px/1 'Barlow Condensed',sans-serif;letter-spacing:.2em;white-space:nowrap}
+.brand small{display:block;font:300 14px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid{flex:1;text-align:center;font:300 15px/1 'Barlow Condensed',sans-serif;letter-spacing:.32em;color:var(--mute);white-space:nowrap;overflow:hidden}
+.tools{display:flex;gap:4px;margin-left:auto}
+.tb{display:flex;align-items:center;gap:7px;height:44px;padding:0 12px;border-radius:6px;color:#cfccc4;font-size:14px;transition:background .15s,color .15s}
+.tb:focus-visible,.nav:focus-visible,.ch:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.tb svg{width:20px;height:20px;flex:none}
+@media(hover:hover){.tb:hover{background:#1d1d21;color:#fff}.nav:hover{background:rgba(255,255,255,.1)}.ch:hover img{transform:translateY(-3px)}}
+.tb:active{background:#26262b}
+.stage{position:relative;overflow:hidden;touch-action:none;background:radial-gradient(ellipse 70% 62% at 50% 46%,#2f2f34 0%,#1b1b1f 52%,#101012 100%)}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 8% at 50% 92%,rgba(0,0,0,.55),transparent 70%);pointer-events:none}
+.hold{position:absolute;inset:clamp(18px,3.2vh,40px) clamp(52px,4.6vw,76px)}
+.fit{position:absolute;left:50%;top:50%;translate:-50% -50%}
+#book{width:100%;height:100%;transition:transform var(--t) var(--ease);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#book .stf__block{perspective:7000px!important}
+.case{position:absolute;border-radius:4px;background:linear-gradient(160deg,#26262b,var(--board) 40%,#17171a);transition:left var(--t) var(--ease),width var(--t) var(--ease),top .3s,height .3s,box-shadow var(--t) var(--ease);pointer-events:none}
+/* board edge that shows while a hard cover turns */
+.page.--hard{transform-style:preserve-3d;overflow:visible}
+.tk{position:absolute;top:0;height:100%;width:var(--tk,5px);backface-visibility:visible;background:linear-gradient(90deg,#2b2b31,#4a4a52 45%,#303036);pointer-events:none}
+.page.--right>.tk{right:0;transform-origin:100% 50%;transform:rotateY(-90deg)}
+.page.--left>.tk{left:0;transform-origin:0 50%;transform:rotateY(90deg)}
+.page.--hard>img{border-radius:2px}
+.cover::after{border-radius:2px}
+.edge{position:absolute;background:repeating-linear-gradient(90deg,#f4f2ed 0 1px,#cfccc4 1px 2px);transition:width var(--t) var(--ease),left var(--t) var(--ease),opacity .3s;pointer-events:none;border-radius:1px}
+.page{background:#fff;overflow:hidden;container-type:size}
+.page img{width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;opacity:0;transition:opacity .35s}
+.page img.in{opacity:1}
+.page.--soft.--left::after,.page.--soft.--right::after{content:"";position:absolute;top:0;bottom:0;width:7%;pointer-events:none}
+.page.--soft.--left::after{right:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.07) 60%,rgba(0,0,0,.2))}
+.page.--soft.--right::after{left:0;background:linear-gradient(270deg,transparent,rgba(0,0,0,.07) 60%,rgba(0,0,0,.2))}
+.cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.05) 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.cover::before{content:"";position:absolute;top:0;bottom:0;width:4.5%;z-index:1;pointer-events:none}
+.cover.front::before{left:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.18) 45%,rgba(0,0,0,.22) 60%,transparent)}
+.cover.back::before{right:0;background:linear-gradient(270deg,rgba(0,0,0,.35),rgba(255,255,255,.18) 45%,rgba(0,0,0,.22) 60%,transparent)}
+.endp{background:#dedcd6}
+.endp::before{content:"";position:absolute;inset:0;background:url(endpaper.png) 0 0/14cqw auto repeat;opacity:.22;mix-blend-mode:multiply}
+.endp::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 6cqw rgba(0,0,0,.12)}
+.fly{background:#f8f7f3;display:grid;place-content:center;text-align:center;color:#26262a}
+.fly img{width:9cqw;height:auto;opacity:1;margin:0 auto 4cqh;mix-blend-mode:multiply}
+.fly h2{margin:0;font:300 4.4cqw/1.1 'Barlow Condensed',sans-serif;letter-spacing:.32em;padding-left:.32em}
+.fly p{margin:2.2cqh 0 0;font:400 1.75cqw/1.5 'Barlow Condensed',sans-serif;letter-spacing:.16em;color:#6c6a64}
+.fly .rule{width:7cqw;height:1px;background:#b9b7b0;margin:3.5cqh auto 0}
+.nav{position:absolute;top:50%;translate:0 -50%;z-index:3;width:46px;height:76px;border-radius:8px;display:grid;place-items:center;color:#d8d5cd;background:rgba(255,255,255,.04);transition:background .15s,opacity .2s;touch-action:manipulation}
+.nav:active{background:rgba(255,255,255,.14)}
+.nav:disabled{opacity:.2;cursor:default}
+.nav svg{width:24px;height:24px}
+.prev{left:max(10px,env(safe-area-inset-left,0px))}.next{right:max(10px,env(safe-area-inset-right,0px))}
+.hint{position:absolute;left:50%;bottom:14px;translate:-50% 0;z-index:3;font-size:13px;color:#bdbab2;background:rgba(10,10,12,.7);padding:7px 14px;border-radius:20px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+.rot{display:none;position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;color:var(--mute);z-index:2;pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;z-index:4;background:var(--bg);transition:opacity .5s}
+.load b{font:300 22px/1 'Barlow Condensed',sans-serif;letter-spacing:.3em}
+.load i{display:block;width:200px;height:2px;background:#2a2a2e;margin:auto}
+.load i span{display:block;height:100%;width:0;background:var(--sage);transition:width .2s}
+.foot{background:var(--bar);border-top:1px solid var(--line);padding:10px max(2.5vw,16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(2.5vw,16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;z-index:5}
+.now{display:flex;gap:12px;align-items:baseline;white-space:nowrap;overflow:hidden}
+.now b{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font:500 16px/1.1 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.now span{flex:1 1 0;color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.num{font-variant-numeric:tabular-nums;color:#cfccc4;font-size:14px;white-space:nowrap}
+.scrub{grid-column:1/-1;position:relative;height:32px}
+.ticks{position:absolute;left:11px;right:11px;top:50%;height:10px;translate:0 -50%;pointer-events:none}
+.ticks i{position:absolute;top:0;width:1px;height:10px;background:#4a4a50}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;position:relative;cursor:pointer;touch-action:pan-x}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--sage) var(--p,0%),#34343a var(--p,0%))}
+input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--sage) var(--p,0%),#34343a var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--ink);margin-top:-10px;border:5px solid var(--bar);box-shadow:0 0 0 1px #55555c}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:5px solid var(--bar)}
+.peek{position:absolute;bottom:40px;translate:-50% 0;width:150px;background:#000;border-radius:4px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .15s}
+.peek img{display:block;width:100%;object-fit:cover}
+.peek span{display:block;font-size:12px;padding:4px 8px;color:#ddd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(8,8,9,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;opacity:0;transition:opacity .25s}
+.sheet.on{opacity:1}
+.panel{margin:auto;width:min(1100px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(24px + env(safe-area-inset-top,0px)) max(4vw,16px) calc(28px + env(safe-area-inset-bottom,0px))}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.phead h2{margin:0;font:300 30px/1 'Barlow Condensed',sans-serif;letter-spacing:.3em}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px 16px}
+.ch{text-align:left;display:grid;gap:8px;padding:0;border-radius:4px}
+.ch img{width:100%;object-fit:cover;border-radius:3px;background:#222;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .2s}
+.ch b{display:flex;gap:10px;font:500 16px/1.15 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ch b em{font-style:normal;color:var(--sage)}
+.ch span{font-size:13px;color:var(--mute);line-height:1.35}
+.zoom .panel{width:100%;max-width:none;padding:0;height:100%;touch-action:pan-x pan-y}
+.zimgs{display:flex;width:max-content;margin:0 auto;padding:68px max(3vw,16px) 40px;gap:0}
+.zimgs img{display:block;height:auto;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.zbar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:6px;z-index:2;background:rgba(12,12,14,.85);border-radius:8px;padding:4px}
+.zhelp{position:fixed;left:max(16px,env(safe-area-inset-left,0px));top:calc(22px + env(safe-area-inset-top,0px));font-size:13px;color:var(--mute);z-index:2}
+@media(max-width:820px){.mid{display:none}.tb span{display:none}.tb{padding:0 10px}}
+@media(max-width:600px){.hold{inset:14px 12px 52px}.nav{top:auto;bottom:6px;translate:none;width:56px;height:44px;background:rgba(255,255,255,.06)}.prev{left:calc(50% - 64px)}.next{right:calc(50% - 64px)}.brand small{display:none}.brand b{font-size:15px;letter-spacing:.1em}.brand img{width:24px;height:24px}.tools{gap:0}.tb{padding:0 8px}.rot{display:block}.now span{display:none}.hint{bottom:58px}.zhelp{display:none}}
+@media(orientation:landscape){.rot{display:none!important}}
+@media(max-height:500px){.bar{padding-block:calc(4px + env(safe-area-inset-top,0px)) 4px}.brand small{display:none}.foot{padding-block:4px calc(4px + env(safe-area-inset-bottom,0px))}.now{display:none}.num{display:none}.hold{inset:10px clamp(52px,6vw,76px)}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){#book,.case,.edge{transition:none}}
+</style>
+
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#cover" aria-label="Back to the cover">
+    <img src="logo.png" alt="">
+    <div><b>MOJTABA MOHAMMADI</b><small>Portfolio 2026 · Architecture and computational design</small></div>
+  </a>
+  <div class="mid">P O R T F O L I O &nbsp; 2 0 2 6</div>
+  <div class="tools">
+    <a class="tb" href="../" title="Back to zistudio.art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5"/></svg><span>Website</span></a>
+    <button class="tb" id="bContents" title="Contents (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="7" height="6" rx="1"/></svg><span>Contents</span></button>
+    <button class="tb" id="bZoom" title="Zoom into this spread (Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg><span>Zoom</span></button>
+    <a class="tb" id="bPdf" hidden download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>PDF</span></a>
+    <button class="tb" id="bFull" title="Full screen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="case" id="case"></div>
+  <div class="edge" id="edgeL"></div>
+  <div class="edge" id="edgeR"></div>
+  <div class="hold" id="hold"><div class="fit" id="fit"><div id="book"></div></div></div>
+  <button class="nav prev" id="bPrev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button class="nav next" id="bNext" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div class="rot">Turn your phone sideways to see full spreads</div>
+  <div class="hint" id="hint">Drag a page corner, click the page edge, or use the ← → keys</div>
+  <div class="load" id="load"><b>OPENING PORTFOLIO</b><i><span id="loadBar"></span></i></div>
+</main>
+
+<footer class="foot">
+  <div class="now"><b id="nowT">Cover</b><span id="nowS">Mojtaba Mohammadi · Portfolio 2026</span></div>
+  <div class="num" id="num">Cover</div>
+  <div class="scrub"><div class="ticks" id="ticks"></div><input type="range" id="range" min="0" value="0" step="1" aria-label="Go to page"><div class="peek" id="peek"><img alt=""><span></span></div></div>
+</footer>
+
+<div class="sheet" id="sheetC" hidden><div class="panel"><div class="phead"><h2>CONTENTS</h2><button class="tb" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Close</span></button></div><div class="chs" id="chs"></div></div></div>
+<div class="sheet zoom" id="sheetZ" hidden><div class="zhelp" id="zhelp">Double-click to zoom in · drag to move</div><div class="zbar"><button class="tb" id="zIn" title="Larger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 5v14M5 12h14"/></svg></button><button class="tb" id="zOut" title="Smaller"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14"/></svg></button><button class="tb" data-close title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="panel" id="zpanel"><div class="zimgs" id="zimgs"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+if (touch) $('hint').textContent = 'Swipe or drag a page to turn it';
+const FLIP_MS = 850;
+
+function setup(D) {
+  const N = D.pages, TOTAL = N + 4, V = D.version;
+  const CH = D.chapters.concat([[N, '', 'Back cover', '', '']]);
+  const src = (size, p) => `pages/${V}/${size}/${pad(p)}.webp`;
+  /* book index ↔ PDF page: cover, inside cover, flyleaf, pages 2…N-1, flyleaf, inside cover, back cover */
+  const pdfOf = i => i === 0 ? 1 : i === TOTAL - 1 ? N : (i >= 3 && i <= N) ? i - 1 : 0;
+  const idxOf = p => p <= 1 ? 0 : p >= N ? TOTAL - 1 : p + 1;
+  const chapterOf = p => { let c = null; for (const x of CH) if (x[0] <= p) c = x; return c; };
+  const book = $('book'), stage = $('stage'), range = $('range');
+  range.max = TOTAL - 1;
+  $('peek').querySelector('img').style.aspectRatio = D.width + '/' + D.height;
+  if (D.pdf) { const a = $('bPdf'); a.href = D.pdf; a.hidden = false; a.title = 'Download the PDF'; }
+
+  const els = [];
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'page';
+    const p = pdfOf(i);
+    if (i <= 1 || i >= TOTAL - 2) { d.dataset.density = 'hard'; const tk = document.createElement('i'); tk.className = 'tk'; d.appendChild(tk); }
+    if (p) {
+      const im = document.createElement('img');
+      im.alt = 'Portfolio page ' + p; im.decoding = 'async'; im.draggable = false;
+      im.dataset.src = src('md', p);
+      im.onload = () => im.classList.add('in');
+      d.appendChild(im);
+      if (i === 0) d.classList.add('cover', 'front');
+      if (i === TOTAL - 1) d.classList.add('cover', 'back');
+    } else if (i === 1 || i === TOTAL - 2) d.classList.add('endp');
+    else {
+      d.classList.add('fly');
+      d.innerHTML = i === 2
+        ? '<img src="logo.png" alt=""><h2>MOJTABA MOHAMMADI</h2><p>PORTFOLIO 2026</p><div class="rule"></div><p>ARCHITECTURE · COMPUTATIONAL DESIGN · STRUCTURE AND FORM</p>'
+        : '<img src="logo.png" alt=""><h2>THANK YOU</h2><p>ZI ARCH STUDIO</p><div class="rule"></div><p>ZISTUDIO.ART · CONTACT@ZIARCH.STUDIO</p>';
+    }
+    book.appendChild(d); els.push(d);
+  }
+  const show = i => { const im = els[i] && els[i].querySelector('img[data-src]'); if (im && !im.src) im.src = im.dataset.src; };
+  const around = c => { for (let k = -3; k <= 6; k++) show(c + k); };
+
+  $('chs').innerHTML = CH.filter(c => c[1] || c[2] === 'About').map(c =>
+    `<button class="ch" data-p="${+c[0]}"><img loading="lazy" src="${src('th', c[0])}" style="aspect-ratio:${D.width}/${D.height}" alt=""><b>${c[1] ? '<em>' + esc(c[1]) + '</em>' : ''}${esc(c[2])}</b><span>${esc(c[3])}${c[4] ? '<br>' + esc(c[4]) : ''}</span></button>`).join('');
+  $('ticks').innerHTML = CH.filter(c => c[1]).map(c => `<i style="left:${idxOf(c[0]) / (TOTAL - 1) * 100}%"></i>`).join('');
+
+  const fromHash = () => {
+    const h = location.hash.slice(1); if (!h) return 0;
+    const m = h.match(/^page-(\d+)$/); if (m) return idxOf(+m[1]);
+    const c = CH.find(x => slug(x[2]) === h); return c ? idxOf(c[0]) : 0;
+  };
+  const startAt = fromHash();
+  const first = [...new Set([0, 1, 2, 3, 4, 5, startAt - 1, startAt, startAt + 1, startAt + 2])].filter(i => i >= 0 && i < TOTAL);
+  let got = 0;
+  const loads = first.map(i => new Promise(res => {
+    const im = els[i].querySelector('img[data-src]');
+    const done = () => { got++; $('loadBar').style.width = (got / first.length * 100) + '%'; res(); };
+    if (!im) return done();
+    im.addEventListener('load', done, {once: true}); im.addEventListener('error', done, {once: true});
+    show(i);
+  }));
+  Promise.race([Promise.all(loads), new Promise(r => setTimeout(r, 7000))]).then(() => {
+    start();
+    const l = $('load'); l.style.opacity = 0; setTimeout(() => l.remove(), 500);
+  });
+
+  /* the book's box gets exactly the book's proportions, so the library never has to centre pages inside it
+     (its hard-cover corner fold ignores that centring and jumps out of the frame) */
+  const holdEl = $('hold'), fitEl = $('fit'), ar = D.width / D.height;
+  const fitBox = () => {
+    const W = holdEl.clientWidth, H = holdEl.clientHeight;
+    let w = Math.min(W, H * 2 * ar);
+    if (w >= 400) fitEl.style.cssText = `width:${Math.floor(w)}px;height:${Math.floor(w / (2 * ar))}px`;
+    else { w = Math.min(W, H * ar); fitEl.style.cssText = `width:${Math.floor(w)}px;height:${Math.floor(w / ar)}px`; }
+  };
+
+  function start() {
+    fitBox();
+    const pf = new St.PageFlip(book, {
+      width: D.width, height: D.height, size: 'stretch',
+      minWidth: 200, maxWidth: 4000, minHeight: Math.round(200 * D.height / D.width), maxHeight: Math.round(4000 * D.height / D.width),
+      showCover: true, usePortrait: true, mobileScrollSupport: false,
+      maxShadowOpacity: .45, flippingTime: FLIP_MS, drawShadow: true, autoSize: true,
+      swipeDistance: 20, showPageCorners: !touch, startPage: startAt
+    });
+    pf.loadFromHTML(els);
+
+    let cur = startAt, moving = false;
+    const caseEl = $('case'), eL = $('edgeL'), eR = $('edgeR');
+    const land = () => pf.getOrientation() === 'landscape';
+    const isClosed = i => i === 0 || i >= TOTAL - 1;
+
+    /* thickness, drawn as the book's lower and right faces seen slightly from above:
+       closed = front board, page block, back board; open = one board */
+    function depth(closed, h) {
+      const board = Math.max(2, h * .015), block = Math.max(3, h * .03);
+      const total = closed ? board * 2 + block : board;
+      const n = Math.max(2, Math.round(total * .55)), dx = .45, L = [];
+      for (let i = 1; i <= n; i++) {
+        const z = (i - .5) / n * total;
+        let c;
+        if (!closed) c = i === n ? '#0d0d10' : i === 1 ? '#3a3a41' : '#2c2c32';
+        else if (z < board) c = i === 1 ? '#45454c' : '#34343a';
+        else if (z > total - board) c = i === n ? '#0d0d10' : '#28282d';
+        else c = i % 2 ? '#efede7' : '#d3d0c8';
+        L.push(`${(i * dx).toFixed(1)}px ${i}px 0 ${c}`);
+      }
+      L.push(`${(n * dx).toFixed(1)}px ${n + 20}px 44px -12px rgba(0,0,0,.8)`, '0 8px 22px rgba(0,0,0,.4)', 'inset 0 1px 0 rgba(255,255,255,.09)', 'inset 1px 0 0 rgba(255,255,255,.04)', 'inset 0 -1px 0 rgba(0,0,0,.5)');
+      return L.join(',');
+    }
+
+    /* where the book sits: a closed book is centred, an open one fills both halves */
+    function layout(idx, open) {
+      const b = pf.getBoundsRect(); if (!b) return;
+      const hold = book.parentElement.getBoundingClientRect(), st = stage.getBoundingClientRect();
+      const pw = b.pageWidth, L = land();
+      const closedF = L && !open && idx === 0, closedB = L && !open && idx >= TOTAL - 1;
+      const shift = closedF ? -pw / 2 : closedB ? pw / 2 : 0;
+      book.style.transform = shift ? `translateX(${shift}px)` : '';
+      const x0 = hold.left - st.left + b.left + shift, y0 = hold.top - st.top + b.top;
+      const o = Math.max(4, b.height * .014);
+      let left = x0, width = L ? b.width : pw;
+      if (closedF) { left = x0 + pw; width = pw; } else if (closedB) width = pw;
+      Object.assign(caseEl.style, {left: left - o + 'px', top: y0 - o + 'px', width: width + 2 * o + 'px', height: b.height + 2 * o + 'px', boxShadow: depth(closedF || closedB, b.height)});
+      book.style.setProperty('--tk', Math.max(3, b.height * .015).toFixed(1) + 'px');
+      const prog = Math.min(1, Math.max(0, (idx - 2) / (TOTAL - 5)));
+      const maxE = Math.max(3, b.height * .016), inset = b.height * .006;
+      const wl = (!L || closedF || closedB || idx <= 2) ? 0 : 1.5 + maxE * prog;
+      const wr = (!L || closedF || closedB || idx >= TOTAL - 3) ? 0 : 1.5 + maxE * (1 - prog);
+      Object.assign(eL.style, {left: x0 - wl + 'px', top: y0 + inset + 'px', height: b.height - 2 * inset + 'px', width: wl + 'px', opacity: wl ? 1 : 0});
+      Object.assign(eR.style, {left: x0 + width + 'px', top: y0 + inset + 'px', height: b.height - 2 * inset + 'px', width: wr + 'px', opacity: wr ? 1 : 0});
+    }
+
+    function label(idx) {
+      const L = land();
+      let a = idx, z = idx;
+      if (L && !isClosed(idx)) { a = idx % 2 ? idx : idx - 1; z = a + 1; }
+      const ps = [pdfOf(a), pdfOf(z)].filter(Boolean);
+      $('num').textContent = idx === 0 ? 'Cover' : idx === TOTAL - 1 ? 'Back cover' : ps.length ? 'Page ' + [...new Set(ps)].join('–') + ' of ' + N : 'Endpapers';
+      const c = ps.length && !isClosed(idx) ? chapterOf(Math.max(...ps)) : null;
+      if (!c) { $('nowT').textContent = idx === TOTAL - 1 ? 'Back cover' : 'Cover'; $('nowS').textContent = 'Mojtaba Mohammadi · Portfolio 2026'; }
+      else { $('nowT').textContent = (c[1] ? c[1] + '  ' : '') + c[2]; $('nowS').textContent = c[3] || c[4]; }
+      range.value = idx; range.style.setProperty('--p', idx / (TOTAL - 1) * 100 + '%');
+      $('bPrev').disabled = idx === 0; $('bNext').disabled = idx >= TOTAL - 1;
+      const p = pdfOf(idx) || pdfOf(idx + 1);
+      const h = idx === 0 ? '' : c && c[1] && c[0] === p ? slug(c[2]) : p ? 'page-' + p : '';
+      try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) {}
+    }
+
+    /* opening or closing a cover: the book slides in step with the turning board */
+    const beginMove = () => { if (!moving && isClosed(cur) && land()) { moving = true; layout(cur, true); } };
+    pf.on('changeState', e => {
+      if (e.data === 'flipping' || e.data === 'user_fold') beginMove();
+      if (e.data === 'read') { moving = false; cur = pf.getCurrentPageIndex(); layout(cur); }
+    });
+    pf.on('flip', e => { cur = e.data; around(cur); label(cur); hideHint(); requestAnimationFrame(() => { if (pf.getState() === 'read') { moving = false; layout(cur); } }); });
+    pf.on('changeOrientation', () => requestAnimationFrame(() => { layout(cur); label(cur); }));
+    new ResizeObserver(() => requestAnimationFrame(() => { fitBox(); pf.update(); layout(cur); label(cur); })).observe(holdEl);
+
+    /* closing a cover from a button, key or the contents: the book starts sliding to the centre as the board turns */
+    const closing = idx => { if (land() && pf.getState() === 'read' && isClosed(idx)) layout(idx); };
+    const go = idx => {
+      idx = Math.max(0, Math.min(TOTAL - 1, idx)); around(idx);
+      if (idx === cur) return;
+      beginMove(); closing(idx); pf.flip(idx, 'top');
+    };
+    const next = () => { beginMove(); if (cur >= TOTAL - 3) closing(TOTAL - 1); pf.flipNext('top'); };
+    const prev = () => { beginMove(); if (cur > 0 && cur <= 2) closing(0); pf.flipPrev('top'); };
+
+    $('bPrev').onclick = prev; $('bNext').onclick = next;
+    document.querySelector('.brand').onclick = e => { e.preventDefault(); go(0); };
+
+    /* touch: on a two-page spread the page follows the finger (the library's own drag);
+       on a single page, and anywhere off the paper, a swipe or a tap on either side turns the page.
+       If a drag ends without turning a page, the swipe direction still turns it. */
+    const singleTouch = () => touch && !land();
+    book.addEventListener('touchstart', e => { if (singleTouch()) e.stopPropagation(); }, {capture: true});
+    let ts = null;
+    stage.addEventListener('touchstart', e => {
+      if (e.touches.length > 1 || e.target.closest('button')) { ts = null; return; }
+      const t = e.touches[0];
+      ts = {x: t.clientX, y: t.clientY, t: Date.now(), onBook: !!e.target.closest('.stf__parent'), idx: pf.getCurrentPageIndex()};
+    }, {capture: true, passive: true});
+    stage.addEventListener('touchend', e => {
+      if (!ts || e.touches.length) return;
+      const s = ts; ts = null;
+      const t = e.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y, dt = Date.now() - s.t;
+      const libDrag = s.onBook && !singleTouch();
+      const act = () => {
+        if (pf.getCurrentPageIndex() !== s.idx) return;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { dx < 0 ? next() : prev(); return; }
+        if (!libDrag && s.onBook && Math.abs(dx) < 12 && Math.abs(dy) < 12 && dt < 400) {
+          const r = stage.getBoundingClientRect(), fx = (t.clientX - r.left) / r.width;
+          if (fx > .55) next(); else if (fx < .45) prev();
+        }
+      };
+      if (!libDrag) return act();
+      let n = 0;
+      const wait = () => { if (pf.getState() !== 'read' && n++ < 40) return setTimeout(wait, 50); act(); };
+      setTimeout(wait, 60);
+    }, {capture: true, passive: true});
+
+    /* scrubber with a page preview */
+    const peek = $('peek');
+    const peekAt = v => {
+      const p = pdfOf(v) || pdfOf(v + 1) || 1, c = chapterOf(p);
+      peek.querySelector('img').src = src('th', p);
+      peek.querySelector('span').textContent = 'p. ' + p + (c && c[1] ? ' · ' + c[2] : '');
+      peek.style.left = Math.min(range.clientWidth - 75, Math.max(75, 11 + (range.clientWidth - 22) * v / (TOTAL - 1))) + 'px'; peek.style.opacity = 1;
+    };
+    range.addEventListener('input', () => { peekAt(+range.value); range.style.setProperty('--p', range.value / (TOTAL - 1) * 100 + '%'); });
+    range.addEventListener('change', () => { peek.style.opacity = 0; go(+range.value); });
+    range.addEventListener('pointerup', () => { peek.style.opacity = 0; });
+    range.addEventListener('blur', () => { peek.style.opacity = 0; });
+
+    const open = s => { s.hidden = false; requestAnimationFrame(() => s.classList.add('on')); };
+    const close = s => { s.classList.remove('on'); setTimeout(() => { s.hidden = true; }, 250); };
+    document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => {
+      if (e.target === s || (s.id === 'sheetC' && e.target.classList.contains('panel')) || e.target.closest('[data-close]')) close(s);
+    }));
+    $('bContents').onclick = () => open($('sheetC'));
+    $('chs').addEventListener('click', e => { const b = e.target.closest('.ch'); if (!b) return; close($('sheetC')); setTimeout(() => go(idxOf(+b.dataset.p)), 200); });
+
+    /* zoom: the open spread at full resolution; buttons, double-click or double-tap, drag or swipe to move */
+    let zs = 1;
+    const zp = $('zpanel');
+    const zsize = (cx, cy) => {
+      const imgs = $('zimgs').querySelectorAll('img'), n = imgs.length || 1;
+      const padX = Math.max(innerWidth * .03, 16) * 2;
+      const fit = Math.min((innerWidth - padX - 4) / n, (innerHeight - 112) * D.width / D.height);
+      const fx = cx == null ? .5 : (zp.scrollLeft + cx) / zp.scrollWidth, fy = cy == null ? .5 : (zp.scrollTop + cy) / zp.scrollHeight;
+      imgs.forEach(im => { im.style.width = Math.round(fit * zs) + 'px'; });
+      zp.scrollLeft = fx * zp.scrollWidth - (cx == null ? innerWidth / 2 : cx);
+      zp.scrollTop = fy * zp.scrollHeight - (cy == null ? innerHeight / 2 : cy);
+    };
+    $('zhelp').textContent = touch ? 'Double-tap to zoom in · drag to move' : 'Double-click to zoom in · drag to move';
+    $('bZoom').onclick = () => {
+      const i = pf.getCurrentPageIndex(), L = land();
+      let ids = [i];
+      if (L && !isClosed(i)) { const a = i % 2 ? i : i - 1; ids = [a, a + 1]; }
+      const ps = ids.map(pdfOf).filter(Boolean);
+      if (!ps.length) return;
+      $('zimgs').innerHTML = ps.map(p => `<img src="${src('lg', p)}" alt="Portfolio page ${p}" draggable="false">`).join('');
+      zs = 1; open($('sheetZ')); zsize(); zp.scrollTo(0, 0);
+    };
+    $('zIn').onclick = () => { zs = Math.min(4, zs * 1.5); zsize(); };
+    $('zOut').onclick = () => { zs = Math.max(1, zs / 1.5); zsize(); };
+    zp.addEventListener('dblclick', e => { zs = zs > 1.2 ? 1 : 2.4; zsize(e.clientX, e.clientY); });
+    let lastTap = 0;
+    zp.addEventListener('touchend', e => {
+      if (e.changedTouches.length !== 1) return;
+      const now = Date.now(), t = e.changedTouches[0];
+      if (now - lastTap < 300) { e.preventDefault(); zs = zs > 1.2 ? 1 : 2.4; zsize(t.clientX, t.clientY); lastTap = 0; } else lastTap = now;
+    });
+    let drag = null;
+    zp.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.target.tagName === 'IMG') { drag = [e.clientX, e.clientY, zp.scrollLeft, zp.scrollTop]; zp.style.cursor = 'grabbing'; e.preventDefault(); } });
+    addEventListener('pointermove', e => { if (drag) { zp.scrollLeft = drag[2] - (e.clientX - drag[0]); zp.scrollTop = drag[3] - (e.clientY - drag[1]); } });
+    addEventListener('pointerup', () => { drag = null; zp.style.cursor = ''; });
+    addEventListener('resize', () => { if (!$('sheetZ').hidden) zsize(); });
+
+    $('bFull').onclick = () => {
+      try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+    };
+    if (!document.fullscreenEnabled) $('bFull').hidden = true;
+
+    addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+      const zOpen = !$('sheetZ').hidden, cOpen = !$('sheetC').hidden;
+      if (e.key === 'Escape') { if (zOpen) close($('sheetZ')); if (cOpen) close($('sheetC')); return; }
+      if (zOpen || cOpen) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') go(0); else if (e.key === 'End') go(TOTAL - 1);
+      else if (e.key === 'z' || e.key === 'Z') $('bZoom').click();
+      else if (e.key === 'c' || e.key === 'C') $('bContents').click();
+      else if (e.key === 'f' || e.key === 'F') $('bFull').click();
+    });
+    addEventListener('hashchange', () => { const i = fromHash(); if (i !== pf.getCurrentPageIndex()) go(i); });
+
+    let hinted = false;
+    function hideHint() { if (hinted) return; hinted = true; $('hint').style.opacity = 0; }
+    setTimeout(hideHint, 9000);
+
+    around(cur);
+    requestAnimationFrame(() => { layout(cur); label(cur); });
+    let w = 0; const warm = () => { if (w >= TOTAL) return; show(w++); show(w++); setTimeout(warm, 350); }; setTimeout(warm, 2500);
+  }
+}
+
+const fail = msg => { const b = document.querySelector('#load b'); if (b) b.textContent = msg; };
+const boot = () => fetch('portfolio.json', {cache: 'no-cache'}).then(r => r.json()).then(setup).catch(() => fail('COULD NOT OPEN THE PORTFOLIO'));
+if (window.St) boot();
+else { const s = document.createElement('script'); s.src = 'page-flip.browser.js'; s.onload = boot; s.onerror = () => fail('COULD NOT LOAD THE VIEWER'); document.head.appendChild(s); }
+}
+</script>
+<script data-goatcounter="https://zistudio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
