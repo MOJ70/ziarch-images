@@ -404,3 +404,6 @@ figure.album { display: block; margin: 0; }
 .topic.research .tags { margin-top: 8px; }
 @media (max-width: 900px) { .r-index ol { grid-template-columns: 1fr; } .r-index .t { font-size: 18px; } }
 .topic .did { list-style: disc; } .topic .did li::marker { color: var(--fg-3); }
+
+/* brand: keep the "i" of "Zi" lowercase inside uppercase labels */
+.zi-lc { text-transform: none; }
