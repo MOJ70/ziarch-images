@@ -1,0 +1,863 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Worm Erosion v3 — Worm-Finding — Zi Arch Studio</title>
+<meta name="description" content="Interactive 3D film of the Worm-Finding script: digital worms eat a block of foam, step by step.">
+<link rel="canonical" href="https://zistudio.art/projects/wormfinding/">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;700&family=Vazirmatn:wght@300;400;500;700&display=swap">
+<style>
+/* layout: one dark stage; the 3D scene fills it, a caption card sits bottom-start, live numbers top-end, the timeline runs along the bottom */
+:root {
+  color-scheme: dark;
+  --stage: #0a1519;        /* deep sea-ink: the room the specimen sits in */
+  --stage-2: #10262c;
+  --panel: rgba(13, 30, 35, 0.78);
+  --line: rgba(214, 240, 232, 0.16);
+  --ink: #e6f3ee;
+  --ink-2: #9fb8b0;
+  --foam: #5fd0a3;         /* green XPS */
+  --worm: #ff6fa8;         /* pink XPS / the worm */
+  --cast: #d4ece2;         /* the eaten space, as a plaster cast */
+  --air: #8fd0ff;          /* sealed pockets */
+  --f-display: "Space Grotesk", "Vazirmatn", system-ui, sans-serif;
+  --f-fa: "Vazirmatn", "Space Grotesk", Tahoma, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+html, body { height: 100%; }
+body { background: var(--stage); color: var(--ink); font-family: var(--f-display); overflow: hidden; }
+#app { position: relative; height: 100%; min-height: 420px; overflow: hidden; background: radial-gradient(120% 90% at 50% 38%, var(--stage-2) 0%, var(--stage) 62%); }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl:active { cursor: grabbing; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lab { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; font: 500 12px/1.2 var(--f-mono); color: var(--ink); padding: 3px 7px; border-radius: 3px; background: rgba(8, 20, 24, 0.72); border: 1px solid var(--line); will-change: transform, opacity; }
+.lab.fa { font-family: var(--f-fa); font-size: 13px; direction: rtl; }
+.lab.win { color: #10141a; background: var(--worm); border-color: var(--worm); }
+.lab.bare { background: none; border: 0; padding: 0; text-shadow: 0 1px 6px #000; }
+.lab.tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 14px; background: var(--line); }
+.split { position: absolute; display: flex; flex-direction: column; gap: 2px; align-items: center; pointer-events: none; text-align: center; }
+.split b { font: 500 22px/1.1 var(--f-mono); color: var(--ink); direction: ltr; unicode-bidi: isolate; }
+.split span { font: 400 12px/1.3 var(--f-mono); color: var(--ink-2); direction: ltr; unicode-bidi: isolate; }
+#divider { position: absolute; background: var(--line); pointer-events: none; }
+
+#top { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-block: 14px 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+#brand { font: 500 11px/1.4 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+#brand b { color: var(--ink); font-weight: 500; }
+#hud { pointer-events: auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+#tools { display: flex; gap: 6px; }
+button, .chip { font: 500 12px/1 var(--f-mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; cursor: pointer; }
+button:hover { border-color: var(--foam); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--foam); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--foam); border-color: var(--foam); color: #06211a; }
+#nums { display: grid; grid-template-columns: auto auto; gap: 2px 14px; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; backdrop-filter: blur(8px); font: 400 12px/1.5 var(--f-mono); font-variant-numeric: tabular-nums; direction: ltr; }
+#nums dt { color: var(--ink-2); } #nums dd { margin: 0; text-align: right; color: var(--ink); }
+#nums dd.on { color: var(--worm); }
+#meter { grid-column: 1 / -1; height: 4px; background: rgba(214, 240, 232, 0.12); border-radius: 2px; margin: 2px 0 6px; overflow: hidden; }
+#meter i { display: block; height: 100%; width: 0; background: var(--worm); }
+
+#cap { box-sizing: border-box; position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: 92px; width: min(440px, calc(100% - 32px)); padding: 16px 18px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(10px); }
+#cap.fa { direction: rtl; font-family: var(--f-fa); }
+#cap .no { font: 500 11px/1 var(--f-mono); letter-spacing: 0.14em; color: var(--foam); direction: ltr; display: block; margin-bottom: 8px; }
+#cap h1 { margin: 0 0 8px; font: 500 22px/1.2 var(--f-display); text-wrap: balance; }
+#cap.fa h1 { font-family: var(--f-fa); font-weight: 700; font-size: 21px; line-height: 1.5; }
+#cap p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); opacity: 0.92; }
+#cap.fa p { font-size: 14.5px; line-height: 1.95; }
+#cap code { font: 500 0.92em var(--f-mono); color: var(--foam); direction: ltr; unicode-bidi: isolate; }
+#cap .note { margin-top: 8px; font-size: 12.5px; color: var(--ink-2); }
+#cap.hide { opacity: 0; transform: translateY(6px); }
+#cap { transition: opacity .35s ease, transform .35s ease; }
+
+#bar { position: absolute; inset: auto 0 0 0; padding-block: 10px calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: linear-gradient(to top, rgba(6, 14, 17, 0.92), rgba(6, 14, 17, 0)); display: grid; grid-template-columns: auto 1fr auto; gap: 10px 12px; align-items: center; direction: ltr; }
+#play { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 14px; }
+#track { position: relative; height: 40px; min-width: 0; }
+#seek { position: absolute; inset: 14px 0 auto 0; width: 100%; margin: 0; height: 12px; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+#seek::-webkit-slider-runnable-track { height: 3px; background: rgba(214, 240, 232, 0.22); border-radius: 2px; }
+#seek::-moz-range-track { height: 3px; background: rgba(214, 240, 232, 0.22); border-radius: 2px; }
+#seek::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -5px; border-radius: 50%; background: var(--worm); border: 0; }
+#seek::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--worm); border: 0; }
+#ticks { position: absolute; inset: 0; pointer-events: none; }
+#ticks button { position: absolute; top: 0; height: 12px; padding: 0 0 0 5px; border: 0; border-left: 1px solid var(--line); border-radius: 0; background: none; font: 400 10px/12px var(--f-mono); color: var(--ink-2); white-space: nowrap; pointer-events: auto; overflow: hidden; }
+#ticks button.fa { font-family: var(--f-fa); font-size: 10.5px; }
+#ticks button.cur { color: var(--ink); border-left-color: var(--worm); }
+#ticks button:last-child { overflow: visible; display: flex; justify-content: flex-end; padding: 0 5px 0 0; border-left: 0; border-right: 1px solid var(--line); }
+#ticks button:last-child.cur { border-right-color: var(--worm); }
+#time { font: 400 11px/1 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 78px; text-align: right; }
+#lab { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#lab .chip { padding: 7px 9px; font-size: 11.5px; }
+#lab label { font: 400 11px/1 var(--f-mono); color: var(--ink-2); display: flex; align-items: center; gap: 8px; margin-inline-start: 6px; }
+#lab input[type=range] { width: 130px; accent-color: var(--foam); }
+#load { position: absolute; inset: 0; display: grid; place-items: center; font: 400 12px var(--f-mono); letter-spacing: 0.14em; color: var(--ink-2); background: var(--stage); }
+#load.err { color: var(--worm); letter-spacing: 0; padding: 24px; text-align: center; }
+.clean #bar, .clean #tools { display: none; }
+.clean #cap { bottom: 30px !important; }
+.clean #cap, .clean #nums, .clean .lab { transition: none !important; }
+@media (max-width: 720px) {
+  #cap { bottom: 96px; padding: 12px 14px; max-height: 42%; overflow: auto; }
+  #cap h1 { font-size: 18px; } #cap.fa h1 { font-size: 17.5px; }
+  #cap p { font-size: 13px; } #cap.fa p { font-size: 13px; line-height: 1.85; }
+  #brand { display: none; }
+  #top { justify-content: flex-end; }
+  #nums { font-size: 11px; padding: 8px 10px; }
+  #ticks button, #ticks button.fa { font-size: 0; }
+  #time { display: none; } #bar { grid-template-columns: auto 1fr; }
+  #nums .par { display: none; }
+  #lab { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  #lab .chip { flex: none; }
+}
+@media (prefers-reduced-motion: reduce) { #cap { transition: none; } }
+/* inside the project page: vertical swipes still scroll the page, the zoom needs Ctrl or a pinch */
+.embed #gl { touch-action: pan-y; }
+#back { color: inherit; pointer-events: auto; }
+</style>
+</head>
+<body>
+<script>if (window.self !== window.top) document.documentElement.classList.add("embed");</script>
+<div id="app">
+  <canvas id="gl" aria-label="3D view of worms eating a block of foam"></canvas>
+  <div id="labels"></div>
+  <div id="divider" hidden></div>
+  <div class="split" id="splitA" dir="ltr" hidden><b></b><span></span></div>
+  <div class="split" id="splitB" dir="ltr" hidden><b></b><span></span></div>
+
+  <div id="top">
+    <div id="brand"><b>Worm Erosion v3</b><br><a id="back" href="../" target="_top">Worm-Finding</a></div>
+    <div id="hud">
+      <div id="tools">
+        <button id="bVol" type="button" aria-label="Volume"></button>
+        <button id="bLang" type="button" aria-label="Language">EN</button>
+        <button id="bCam" type="button" aria-pressed="true">auto camera</button>
+        <button id="bSpeed" type="button">1×</button>
+      </div>
+      <dl id="nums">
+        <dt id="kEaten">eaten</dt><dd id="vEaten">0.0 %</dd>
+        <div id="meter"><i></i></div>
+        <dt id="kWorms">worms</dt><dd id="vWorms">0</dd>
+        <dt id="kSteps">steps</dt><dd id="vSteps">0</dd>
+        <dt id="kHoles">holes</dt><dd id="vHoles">0</dd>
+        <dt class="par">void_ratio</dt><dd class="par" id="pVoid"></dd>
+        <dt class="par">tunnel_radius</dt><dd class="par" id="pRad"></dd>
+        <dt class="par">openness</dt><dd class="par" id="pOpen"></dd>
+        <dt class="par">dir x·y·z</dt><dd class="par" id="pDir"></dd>
+        <dt class="par">up_down</dt><dd class="par" id="pUd"></dd>
+        <dt class="par">wall·skin</dt><dd class="par" id="pWall"></dd>
+        <dt class="par">seed</dt><dd class="par" id="pSeed"></dd>
+      </dl>
+    </div>
+  </div>
+
+  <section id="cap" aria-live="polite"><span class="no"></span><h1></h1><p></p><p class="note"></p></section>
+
+  <div id="bar">
+    <button id="play" type="button" aria-label="Play or pause">❚❚</button>
+    <div id="track"><div id="ticks"></div><input id="seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Timeline"></div>
+    <div id="time">0:00</div>
+    <div id="lab" hidden></div>
+  </div>
+  <div id="load">LOADING THE WORMS</div>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+(function () {
+"use strict";
+function WormFilm(VOL, CH0) {
+var dead = false, held = false, onKey = null, resizeObs = null;
+var $ = function (s) { return document.querySelector(s); };
+if (!window.THREE) { var l0 = $("#load"); l0.className = "err"; l0.textContent = "Could not start the 3D view: the 3D library did not load."; return; }
+var css = getComputedStyle(document.documentElement);
+function tok(n) { return css.getPropertyValue(n).trim(); }
+var COL = { stage: tok("--stage"), foam: tok("--foam"), worm: tok("--worm"), cast: tok("--cast"), air: tok("--air"), ink: tok("--ink") };
+
+// ------------------------------------------------------------------ text
+var TXT = {
+  ui: {
+    fa: { eaten: "خورده‌شده", worms: "کرم‌ها", steps: "قدم‌ها", holes: "سوراخ‌ها", vol: { box: "باکس", wedge: "وج" }, cam: "دوربین خودکار", cut: "برش", replay: "پخش دوباره", left: "چپ", right: "راست",
+          ch: ["شروع", "سلول‌ها", "ورود", "انتخاب مسیر", "سه قانون", "خانواده", "توقف", "پارامترها", "توخالی", "سطح", "کاوش"], loading: "در حال آوردن کرم‌ها" },
+    en: { eaten: "eaten", worms: "worms", steps: "steps", holes: "holes", vol: { box: "box", wedge: "wedge" }, cam: "auto camera", cut: "cut", replay: "replay", left: "left", right: "right",
+          ch: ["start", "cells", "entry", "choosing", "three rules", "family", "enough", "parameters", "hollow", "surface", "explore"], loading: "LOADING THE WORMS" }
+  },
+  lab: {
+    fa: { entry: "نقطه‌ی ورود", chamber: "حفره ×۱٫۶", bounce: "برگشت از پوسته", branch: "نقطه‌ی شاخه", stop: "ایستاد: طولش تمام شد", next: "کرم بعدی از تازه‌ترین شاخه", deep: "۱۷ سلول تا پوسته", skin: "پوسته = ۱", five: "۵ جهتِ امتحانی", best: "بهترین امتیاز", bend: "بعد از وزن‌های جهت", mm: "۱۲۰ میلی‌متر" },
+    en: { entry: "entry point", chamber: "chamber ×1.6", bounce: "bounces off the skin", branch: "branch point", stop: "stops: length used up", next: "next worm, from the newest branch", deep: "17 cells to the skin", skin: "skin = 1", five: "5 trial directions", best: "best score", bend: "after the direction weights", mm: "120 mm" }
+  },
+  cap: {
+    fa: [
+      ["", "کرم‌ها چطور فوم را می‌خورند", "شبیه‌سازی <code>Worm Erosion v3</code>، قدم به قدم. همه‌ی مسیرهایی که می‌بینی را خودِ اسکریپت حساب کرده و اینجا فقط بازپخش می‌شود.", "حجم: {volfa}."],
+      ["۱", "فوم به سلول تبدیل می‌شود", "اسکریپت اول حجم را با مکعب‌های ریز پر می‌کند. با <code>resolution = 100</code> ضلع بلندِ این حجم ۱۰۰ سلولِ {cell:fa} میلی‌متری می‌شود. بعد هر سلول یاد می‌گیرد چند سلول با پوسته فاصله دارد. کرم‌ها از همین عدد می‌فهمند کی باید برگردند.", ""],
+      ["۲", "یک کرم وارد می‌شود", "یک نقطه‌ی تصادفی روی پوسته انتخاب می‌شود. کرم همان‌جا پوسته را سوراخ می‌کند و رو به داخل می‌رود. شعاعش حول‌وحوشِ <code>tunnel_radius</code> ضرب در اندازه‌ی حجم است: <code>0.046 × {size} = {rmm} mm</code>. در هر قدم {step:fa} میلی‌متر جلو می‌رود و یک گوی از فومِ دور خودش را می‌خورد.", "شعاعِ این کرم {r0:fa} میلی‌متر درآمده."],
+      ["۳", "راهش را چطور انتخاب می‌کند", "قبل از هر قدم ۵ جهتِ نزدیک به مسیر فعلی را امتحان می‌کند. هر جهت امتیاز می‌گیرد: مستقیم رفتن امتیاز بالا دارد، فضای خورده‌شده در جلو امتیاز اضافه می‌دهد (کرم‌ها دوست دارند به تونل‌های قبلی برسند)، و کمی هم شانس. بهترین جهت برنده می‌شود.", "بعد وزن‌های جهت آن را کمی خم می‌کنند: با <code>X 1 · Y 0.6 · Z 0.3</code> بیشتر در امتداد X می‌رود. <code>up_down</code> هم یک کششِ ثابت به بالا یا پایین اضافه می‌کند."],
+      ["۴", "سه قانونِ کوچک", "نزدیکِ بیرون، کرم به داخل برمی‌گردد و پوسته دست‌نخورده می‌ماند؛ پوسته فقط در ورودی‌ها باز می‌شود. هر از گاهی (حدود {p_chamber:fa}٪ قدم‌ها) یک گوی ۱٫۶ برابر پهن‌تر می‌خورد: یک حفره. و تقریباً هر ۱۵ قدم یک نقطه‌ی شاخه برای یک کرمِ کمی نازک‌تر جا می‌گذارد.", "بعد از یک طولِ تصادفی می‌ایستد؛ میانگینِ این طول {mean_len:fa} میلی‌متر است. در v3 ورودی‌های <code>chambers</code>، <code>branching</code> و <code>straightness</code> همین قانون‌ها را تنظیم می‌کنند."],
+      ["۵", "خانواده بزرگ می‌شود، درها باز می‌شوند", "وقتی یک کرم می‌ایستد، کرم بعدی از تازه‌ترین نقطه‌ی شاخه راه می‌افتد. ولی هر چند وقت یک بار یک کرمِ تازه از بیرون پوسته را سوراخ می‌کند: <code>openness</code> تعدادِ همین سوراخ‌هاست (اینجا <code>20</code>). حلقه‌های صورتی همین درها هستند.", "درها در طولِ کار پخش می‌شوند: با هر ۴٪ از هدف که خورده می‌شود یک درِ تازه باز می‌شود (۸۰٪ ÷ ۲۰ در). اسکریپت کرم‌ها را یکی‌یکی اجرا می‌کند؛ اینجا برای صرفه‌جویی در زمان هم‌زمان نشان داده می‌شوند."],
+      ["۶", "کافی است", "همین که سهمِ خورده‌شده به <code>void_ratio</code> برسد (اینجا <code>0.50</code>)، همه می‌ایستند. اگر یک ورودی به شبکه‌ی اصلی نرسیده باشد، با کوتاه‌ترین تونل به آن وصل می‌شود (<code>one_network</code>) تا فضای خالی یک‌تکه بماند.", "این اجرا: {worms:fa} کرم ({bored:fa} تا از بیرون)، {steps:fa} قدم، و {openings:fa} سوراخِ جدا روی سطح، چون ورودی‌های نزدیک به هم یکی می‌شوند."],
+      ["۷", "", "", ""],
+      ["۸", "چه چیزی توخالی می‌ماند", "اگر <code>wall_thickness</code> بزرگ‌تر از صفر باشد، فومی که از همه‌ی تونل‌ها بیشتر از ضخامتِ دیوار و از بیرون بیشتر از <code>skin_thickness</code> فاصله دارد خالی می‌شود. اتاق‌های بسته‌ای (آبی) داخل حجم پیدا می‌شوند.", "اینجا دیوار ۱٫۸ و پوسته ۲٫۶ میلی‌متر با <code>void_ratio = 0.22</code>: تونل‌ها {poche_tun:fa}٪ و فضای توخالی {poche_pock:fa}٪ حجم را می‌گیرند."],
+      ["۹", "از سلول تا سطح", "در آخر، سلول‌های خورده‌شده کمی محو می‌شوند، یک شبکه‌ی چهارضلعی دورشان کشیده می‌شود، صاف می‌شود و روی پوسته‌ی اصلی می‌نشیند. نتیجه یک مشِ بسته از حجمِ خورده‌شده است.", "اینجا {quads:fa} چهارضلعی. اگر بخواهی، اسکریپت از همین مش SubD و NURBS هم می‌سازد."],
+      ["", "حالا نوبت تو", "بکش تا بچرخد و با Ctrl + اسکرول نزدیک شو. یکی از اجراها را از پایین انتخاب کن تا دوباره پخش شود، و برش را جابه‌جا کن تا داخلش را ببینی.", ""]
+    ],
+    en: [
+      ["", "How the worms eat the foam", "The <code>Worm Erosion v3</code> simulation, step by step. Every path you see was computed by the script itself and is only replayed here.", "The volume: {volen}."],
+      ["1", "The foam becomes cells", "The script first fills the volume with small cubes. At <code>resolution = 100</code> the long side of this volume is 100 cells of {cell} mm. Each cell then learns how many cells away the skin is. The worms use that number to know when to turn back.", ""],
+      ["2", "One worm bores in", "A random point on the skin is picked. The worm opens the skin there and heads inward. Its radius is drawn around <code>tunnel_radius</code> times the size of the volume: <code>0.046 × {size} = {rmm} mm</code>. Each step it moves {step} mm and eats a ball of foam around itself.", "This worm came out at {r0} mm."],
+      ["3", "How it chooses its way", "Before each step it tries 5 directions close to where it is heading. Each gets a score: going straight scores high, eaten space ahead adds to it (worms like to rejoin old tunnels), plus a little chance. The best one wins.", "Then the direction weights bend it slightly: with <code>X 1 · Y 0.6 · Z 0.3</code> it leans toward X. <code>up_down</code> adds a steady pull up or down."],
+      ["4", "Three small rules", "Near the outside the worm bounces back in and the skin stays whole. The skin opens only at an entrance. Now and then (about {p_chamber} % of steps) it eats a ball 1.6 times wider: a chamber. And about every 15 steps it leaves a branch point for a slightly thinner worm.", "It stops after a random length, {mean_len} mm on average. In v3 the inputs <code>chambers</code>, <code>branching</code> and <code>straightness</code> tune these rules."],
+      ["5", "The family grows, the doors open", "When a worm stops, the next one sets off from the newest branch point. But every so often a new worm bores in from outside: <code>openness</code> is the number of these holes (here <code>20</code>). The pink rings are the doors.", "The doors are spread over the run: a new one opens for every 4 % of the target that has been eaten (80 % ÷ 20 doors). The script runs the worms one after another. Here they overlap to save time."],
+      ["6", "Enough", "The moment the eaten share reaches <code>void_ratio</code> (here <code>0.50</code>), every worm stops. If an entrance has not met the main network, the shortest tunnel joins it (<code>one_network</code>), so the void is one connected space.", "This run: {worms} worms ({bored} from outside), {steps} steps, and {openings} separate holes in the skin, since neighbouring entrances merge."],
+      ["7", "", "", ""],
+      ["8", "What is left hollow", "With <code>wall_thickness</code> above 0, the foam that lies farther than the wall from every tunnel, and farther than <code>skin_thickness</code> from the outside, is emptied. Sealed rooms (blue) appear inside the solid.", "Here wall 1.8 mm, skin 2.6 mm, <code>void_ratio = 0.22</code>: tunnels take {poche_tun} % and the hollow space {poche_pock} % of the volume."],
+      ["9", "From cells to a surface", "Last, the eaten cells are blurred, wrapped in a net of quads, smoothed, and pulled back onto the original skin. The result is one closed mesh of the eroded volume.", "Here {quads} quads. On request the script builds SubD and NURBS from the same mesh."],
+      ["", "Your turn", EMBED ? "Drag to orbit, Ctrl + scroll or pinch to zoom. Pick a run below to replay it, and move the cut to look inside." : "Drag to orbit, scroll to zoom. Pick a run below to replay it, and move the cut to look inside.", ""]
+    ]
+  },
+  pair: {
+    fa: [
+      ["چند در: <code>openness</code>", "تعدادِ سوراخ‌هایی که کرم‌ها در پوسته باز می‌کنند. {A} <code>1</code>، {B} <code>60</code>.", "با یک در، هر کرمِ بعدی شاخه‌ای از یک شاخه است و معمولاً کمی نازک‌تر از قبلی، پس تونل‌ها ریز می‌شوند. با درهای زیاد، کرم‌های تمام‌قد مدام از بیرون می‌رسند. اینجا از ۶۰ در، {open60_bored:fa} تا پیش از رسیدن به هدف باز شدند و {open60_openings:fa} سوراخِ جدا ماند. حلقه‌های صورتی درها را نشان می‌دهند."],
+      ["چقدر: <code>void_ratio</code>", "همان قانون‌ها، که زودتر یا دیرتر متوقف می‌شوند.", "{A} <code>0.20</code>، {B} <code>0.70</code>."],
+      ["چقدر کلفت: <code>tunnel_radius</code>", "<code>0.030</code> کرم‌های {r030:fa} میلی‌متری و یک اسفنجِ ریز می‌دهد؛ <code>0.075</code> کرم‌های {r075:fa} میلی‌متری و چند غارِ بزرگ.", "طولِ قدم، ضخامتِ پوسته و طولِ کرم همه با شعاع بزرگ و کوچک می‌شوند."],
+      ["کدام طرف: <code>dir_x · dir_y · dir_z</code>", "{A} <code>1 · 0.1 · 0.1</code>: در امتدادِ طولِ حجم می‌دوند. {B} <code>0.15 · 0.15 · 1</code>: بیشتر بالا و پایین می‌روند.", "این وزن‌ها هم روی ۵ جهتِ امتحانی اثر دارند و هم هر قدم مسیر را کمی خم می‌کنند."],
+      ["چقدر عمیق: <code>up_down</code>", "<code>−1</code> هر قدم را کمی به پایین می‌کشد و <code>+1</code> به بالا.", "کرمی که از فوم بیرون بزند فوراً به داخل برمی‌گردد، پس قدمی در هوا هدر نمی‌رود."]
+    ],
+    en: [
+      ["How many doors: <code>openness</code>", "The number of holes the worms bore into the skin. {A} <code>1</code>, {B} <code>60</code>.", "With one door every later worm is a branch of a branch, usually a little thinner than its parent, so the tunnels turn fine. With many doors, full-size worms keep arriving from outside. Here {open60_bored} of the 60 doors were bored before the target was reached, and {open60_openings} separate holes remain. The pink rings mark the doors."],
+      ["How much: <code>void_ratio</code>", "The same rules, stopped earlier or later.", "{A} <code>0.20</code>, {B} <code>0.70</code>."],
+      ["How thick: <code>tunnel_radius</code>", "<code>0.030</code> gives {r030} mm worms and a fine sponge. <code>0.075</code> gives {r075} mm worms and a few fat caves.", "Step length, skin and worm length all scale with the radius."],
+      ["Which way: <code>dir_x · dir_y · dir_z</code>", "{A} <code>1 · 0.1 · 0.1</code>: they run the long way. {B} <code>0.15 · 0.15 · 1</code>: they mostly climb and fall.", "The weights act on the 5 trial directions and also bend the path a little at every step."],
+      ["How deep: <code>up_down</code>", "<code>−1</code> pulls every step down a little, <code>+1</code> pulls it up.", "A worm that leaves the foam is turned straight back in, so no step is wasted in the air."]
+    ]
+  }
+};
+var PAIRS = [["open1", "open60", "openness"], ["void20", "void70", "void_ratio"], ["rad030", "rad075", "tunnel_radius"], ["dirx", "dirz", "dir"], ["sink", "rise", "up_down"]];
+var LABRUNS = ["main", "open1", "open5", "open60", "void20", "void70", "rad030", "rad075", "dirx", "dirz", "sink", "rise", "seed2", "poche"];
+var FACTS = {};
+var EMBED = document.documentElement.classList.contains("embed");
+var lang = "en";
+try { var sl = localStorage.getItem("worms-lang"); if (sl === "en" || sl === "fa") lang = sl; } catch (e) {}
+
+// ------------------------------------------------------------------ helpers
+function ease(t) { return t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); }
+function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+function seg(t, a, b) { return clamp((t - a) / (b - a), 0, 1); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function ub(arr, x, lo, hi) { lo = lo || 0; if (hi === undefined) hi = arr.length; while (lo < hi) { var m = (lo + hi) >> 1; if (arr[m] <= x) lo = m + 1; else hi = m; } return lo; }
+function bytes(b64) { var s = atob(b64), n = s.length, u = new Uint8Array(n); for (var i = 0; i < n; i++) u[i] = s.charCodeAt(i); return u; }
+function arr(b64, T) { var u = bytes(b64); return new T(u.buffer, 0, Math.floor(u.byteLength / T.BYTES_PER_ELEMENT)); }
+function scaled(src, k) { var o = new Float32Array(src.length); for (var i = 0; i < src.length; i++) o[i] = src[i] / k; return o; }
+function faNum(n) { return String(n).replace(/[0-9]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[+d]; }); }
+function fill(s) {
+  return s.replace(/\{(\w+)(:fa)?\}/g, function (m, k, fa) { var v = FACTS[k]; if (v === undefined) return m; v = typeof v === "number" && v >= 1000 ? Math.round(v).toLocaleString("en-US") : String(v); return fa ? faNum(v).replace(".", "٫").replace(/,/g, "٬") : v; });
+}
+function fmtNum(n) { return Math.round(n).toLocaleString("en-US"); }
+
+// ------------------------------------------------------------------ data
+var SIM, MESH, RUN = {};
+function decodeRun(r) {
+  var o = { name: r.name, inputs: r.inputs, meta: r };
+  o.pos = scaled(arr(r.pos, Int16Array), SIM.qp); o.rad = scaled(arr(r.rad, Uint8Array), SIM.qr);
+  o.flags = arr(r.flags, Uint8Array); o.eaten = scaled(arr(r.eaten, Uint16Array), 65535);
+  o.wf = arr(r.wf, Uint32Array); o.wsrc = arr(r.wsrc, Uint8Array); o.wpar = arr(r.wpar, Int32Array); o.wpstep = arr(r.wpstep, Uint32Array);
+  o.wr = scaled(arr(r.wr, Uint8Array), SIM.qr); o.wp0 = arr(r.wp0, Float32Array);
+  o.nS = o.rad.length; o.nW = o.wsrc.length;
+  // the protected skin of this run, and the balls that are allowed to open it (the first steps of a worm boring in)
+  var rc = r.inputs.tunnel_radius * SIM.size_mm / r.cell; o.skin = Math.max(1, Math.round(Math.max(1, 1.2 / 3.4 * rc))) * r.cell;
+  o.ent = new Uint8Array(o.nS); o.wn = new Float32Array(o.nW * 3);
+  for (var w0 = 0; w0 < o.nW; w0++) if (o.wsrc[w0] === 0 && o.wf[w0 + 1] > o.wf[w0]) {
+    o.ent[o.wf[w0]] = 1; if (r.stride === 1 && o.wf[w0 + 1] > o.wf[w0] + 1) o.ent[o.wf[w0] + 1] = 1;
+    var bh = 0, bd = 1e9; for (var h0 = 0; h0 < HULL.length; h0++) { var dd = Math.abs(HULL[h0][3] - HULL[h0][0] * o.wp0[3 * w0] - HULL[h0][1] * o.wp0[3 * w0 + 1] - HULL[h0][2] * o.wp0[3 * w0 + 2]); if (dd < bd) { bd = dd; bh = h0; } }
+    o.wn[3 * w0] = HULL[bh][0]; o.wn[3 * w0 + 1] = HULL[bh][1]; o.wn[3 * w0 + 2] = HULL[bh][2];
+  }
+  // each step's own share of the eaten foam (script order), so a partly shown run can add up what is on screen
+  o.de = new Float32Array(o.nS); var prev = 0;
+  for (var i = 0; i < o.nS; i++) { o.de[i] = Math.max(0, o.eaten[i] - prev); prev = Math.max(prev, o.eaten[i]); }
+  // direction of travel and how far each ball must stretch along it to reach the next one that is kept
+  o.dir = new Float32Array(o.nS * 3); o.str = new Float32Array(o.nS);
+  for (var w = 0; w < o.nW; w++) for (i = o.wf[w]; i < o.wf[w + 1]; i++) {
+    var j = i + 1 < o.wf[w + 1] ? i + 1 : i - 1, dx = 1, dy = 0, dz = 0, dl = 0;
+    if (j >= o.wf[w] && j !== i) { dx = o.pos[3 * j] - o.pos[3 * i]; dy = o.pos[3 * j + 1] - o.pos[3 * i + 1]; dz = o.pos[3 * j + 2] - o.pos[3 * i + 2]; dl = Math.sqrt(dx * dx + dy * dy + dz * dz); }
+    if (dl > 1e-6) { dx /= dl; dy /= dl; dz /= dl; } else { dx = 1; dy = 0; dz = 0; }
+    o.dir[3 * i] = dx; o.dir[3 * i + 1] = dy; o.dir[3 * i + 2] = dz; o.str[i] = Math.min(3, Math.max(1, 0.5 * dl / o.rad[i] + 0.6));
+  }
+  o.sched = {};
+  return o;
+}
+// spread the worms over `dur` seconds: started in script order, each crawling for a while so several are seen at once
+function lapse(run, s, wFrom, t0, dur, ov) {
+  var wf = run.wf, total = wf[run.nW] - wf[wFrom], stepDt = ov * dur / Math.max(1, total), end = t0, w, i;
+  for (w = wFrom; w < run.nW; w++) {
+    var n = wf[w + 1] - wf[w], st = t0 + dur * Math.pow((wf[w] - wf[wFrom]) / Math.max(1, total), 0.62);
+    var p = run.wpar[w];
+    if (p >= 0 && run.wpstep[w] < run.nS) st = Math.max(st, s.at[run.wpstep[w]] + 0.03);
+    for (i = 0; i < n; i++) s.at[wf[w] + i] = st + i * stepDt;
+    s.ws[w] = st; s.we[w] = st + n * stepDt; if (s.we[w] > end) end = s.we[w];
+  }
+  var k = dur / Math.max(1e-6, end - t0);
+  for (i = wf[wFrom]; i < run.nS; i++) s.at[i] = t0 + (s.at[i] - t0) * k;
+  for (w = wFrom; w < run.nW; w++) { s.ws[w] = t0 + (s.ws[w] - t0) * k; s.we[w] = t0 + (s.we[w] - t0) * k; }
+}
+function finish(run, s) {
+  var n = run.nS, idx = new Uint32Array(n), i; for (i = 0; i < n; i++) idx[i] = i;
+  var at = s.at; s.order = Array.prototype.slice.call(idx).sort(function (a, b) { return at[a] - at[b] || a - b; });
+  s.ats = new Float32Array(n); s.cum = new Float32Array(n); var c = 0;
+  for (i = 0; i < n; i++) { s.ats[i] = at[s.order[i]]; c += run.de[s.order[i]]; s.cum[i] = c; }
+  s.grow = new Float32Array(n);
+  for (i = 0; i < n; i++) { var q = s.order[i], nx = q + 1 < n ? at[q + 1] - at[q] : 0; if (!(nx > 0)) nx = q > 0 ? at[q] - at[q - 1] : 0.05; s.grow[i] = clamp(4.5 * Math.abs(nx), 0.18, 1.5); }
+  s.wss = Float32Array.from(s.ws).sort();
+  var sk = []; for (i = 0; i < run.nW; i++) if (run.wsrc[i] === 0) sk.push(i);
+  sk.sort(function (a, b) { return s.ws[a] - s.ws[b]; }); s.skinW = sk; s.skin = Float32Array.from(sk.map(function (w) { return s.ws[w]; }));
+  return s;
+}
+function newSched(run) { return { at: new Float32Array(run.nS), ws: new Float32Array(run.nW), we: new Float32Array(run.nW) }; }
+function lapseSched(run, dur) { var s = newSched(run); lapse(run, s, 0, 0, dur, 14); s.dur = dur; return finish(run, s); }
+
+// ------------------------------------------------------------------ the film's clock
+var T = {}, CH = [], DUR = 0, FIRST;
+function buildFilm() {
+  var run = RUN.main, s = newSched(run), wf = run.wf, t, i;
+  T.title = [0, 7]; T.cells = [7, 21];
+  t = T.cells[1] + 3.6;                                  // the entry point is shown first
+  for (i = 0; i <= 3; i++) { s.at[i] = t; t += 1.1; }
+  T.enter = [T.cells[1], s.at[3] + 1.6];
+  t = T.enter[1]; T.dec = [];
+  [8.0, 3.0, 3.0].forEach(function (pause, k) { T.dec.push([t, t + pause, 4 + k]); t += pause; s.at[4 + k] = t; });
+  T.choose = [T.enter[1], t + 0.7];
+  t = T.choose[1];
+  for (i = 7; i < wf[1]; i++) { s.at[i] = t; t += 0.27; }
+  s.ws[0] = s.at[0]; s.we[0] = s.at[wf[1] - 1] + 0.3;
+  var st1 = s.we[0] + 2.6, n1 = wf[2] - wf[1];
+  for (i = 0; i < n1; i++) s.at[wf[1] + i] = st1 + i * 0.075;
+  s.ws[1] = st1; s.we[1] = st1 + n1 * 0.075;
+  var st2 = s.we[1] + 0.5, n2 = wf[3] - wf[2];
+  for (i = 0; i < n2; i++) s.at[wf[2] + i] = st2 + i * 0.07;
+  s.ws[2] = st2; s.we[2] = st2 + n2 * 0.07;
+  T.rules = [T.choose[1], s.we[2] + 1.0];
+  lapse(run, s, 3, T.rules[1], 22, 12);
+  T.family = [T.rules[1], T.rules[1] + 23];
+  T.enough = [T.family[1], T.family[1] + 10];
+  T.params = [T.enough[1], T.enough[1] + PAIRS.length * 9.5];
+  T.pockets = [T.params[1], T.params[1] + 13];
+  T.surface = [T.pockets[1], T.pockets[1] + 16];
+  T.explore = [T.surface[1], T.surface[1] + 4];
+  DUR = T.explore[1];
+  run.sched.film = finish(run, s);
+  CH = [T.title, T.cells, T.enter, T.choose, T.rules, T.family, T.enough, T.params, T.pockets, T.surface, T.explore];
+  // notes pinned to what the first worm does
+  var P = function (i) { return [run.pos[3 * i], run.pos[3 * i + 1], run.pos[3 * i + 2]]; };
+  var fl = run.flags, n0 = wf[1], firstCh = -1, firstBo = -1, bp = (run.wpar[1] === 0 && run.wpstep[1] < n0) ? run.wpstep[1] : -1, P1 = [run.wp0[3], run.wp0[4], run.wp0[5]];
+  for (i = 7; i < n0; i++) { if (firstCh < 0 && (fl[i] & 4)) firstCh = i; if (firstBo < 0 && (fl[i] & 2)) firstBo = i; }
+  FIRST = { p0: SIM.first.p0, d0: SIM.first.d0, n: n0, bp: bp, notes: [] };
+  FIRST.notes.push({ k: "entry", p: SIM.first.p0, a: T.enter[0] + 0.5, b: s.at[1] + 0.4, ring: true });
+  if (bp >= 0) FIRST.notes.push({ k: "branch", p: P(bp), a: s.at[bp] + 0.1, b: s.at[bp] + 3.2 });
+  if (firstCh >= 0) FIRST.notes.push({ k: "chamber", p: P(firstCh), a: s.at[firstCh], b: s.at[firstCh] + 3.0, dy: -34 });
+  if (firstBo >= 0) FIRST.notes.push({ k: "bounce", p: P(firstBo), a: s.at[firstBo], b: s.at[firstBo] + 3.0 });
+  FIRST.notes.push({ k: "stop", p: P(n0 - 1), a: s.at[n0 - 1] + 0.2, b: s.at[n0 - 1] + 2.4 });
+  FIRST.notes.push({ k: "next", p: P1, a: st1 - 1.6, b: st1 + 2.2, ring: true });
+  FIRST.bpFrom = bp >= 0 ? s.at[bp] : 1e9; FIRST.bpTo = st1; FIRST.p1 = P1;
+}
+
+// ------------------------------------------------------------------ scene
+var canvas = $("#gl"), renderer, scene, camera, shell = [], ground, slicePts, arrows = [], finalMesh = [], pocketMesh, ringSprites = [], dimLine;
+var clipY = new THREE.Plane(new THREE.Vector3(0, 1, 0), 50);    // keeps y >= -constant
+var CENTER = new THREE.Vector3(60, 33, 27);
+var uni = { uOpacity: { value: 1 }, uColor: { value: new THREE.Color(COL.foam) } };
+
+function geoFrom(m) {
+  var g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(scaled(arr(m.pos, Int16Array), SIM.qp), 3));
+  g.setIndex(new THREE.BufferAttribute(arr(m.idx, Uint16Array), 1)); g.computeVertexNormals(); return g;
+}
+function glowTex() {
+  var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, "rgba(255,255,255,0.55)"); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+}
+function ringTex() {
+  var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d");
+  x.strokeStyle = "#fff"; x.lineWidth = 5; x.beginPath(); x.arc(64, 64, 54, 0, 6.2832); x.stroke(); return new THREE.CanvasTexture(c);
+}
+function initScene() {
+  renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setClearColor(0x000000, 0); renderer.localClippingEnabled = true;
+  scene = new THREE.Scene(); scene.fog = new THREE.Fog(new THREE.Color(COL.stage), 330, 760);
+  camera = new THREE.PerspectiveCamera(32, 1, 5, 2000); camera.up.set(0, 0, 1);
+  scene.add(new THREE.HemisphereLight(0xeafff6, 0x0c2226, 0.95));
+  var d = new THREE.DirectionalLight(0xffffff, 0.75); d.position.set(-0.5, -0.8, 1.1); scene.add(d);
+  var d2 = new THREE.DirectionalLight(new THREE.Color(COL.worm), 0.18); d2.position.set(0.8, 0.6, -0.2); scene.add(d2);
+  // the foam, as a glassy skin (back faces first, then front faces)
+  var sg = geoFrom(MESH.shell);
+  [THREE.BackSide, THREE.FrontSide].forEach(function (side, k) {
+    var m = new THREE.ShaderMaterial({
+      uniforms: { uColor: uni.uColor, uOpacity: uni.uOpacity, uBase: { value: k ? 0.05 : 0.035 }, uRim: { value: k ? 0.62 : 0.30 } },
+      vertexShader: "#include <clipping_planes_pars_vertex>\nvarying vec3 vN; varying vec3 vV;\nvoid main(){ vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mvPosition.xyz;\n#include <clipping_planes_vertex>\n gl_Position = projectionMatrix * mvPosition; }",
+      fragmentShader: "#include <clipping_planes_pars_fragment>\nuniform vec3 uColor; uniform float uOpacity; uniform float uBase; uniform float uRim; varying vec3 vN; varying vec3 vV;\nvoid main(){\n#include <clipping_planes_fragment>\n float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = (uBase + uRim * pow(f, 2.2)) * uOpacity; gl_FragColor = vec4(uColor * (0.75 + 0.5 * f), a); }",
+      transparent: true, depthWrite: false, side: side, clipping: true, clippingPlanes: [clipY]
+    });
+    var mesh = new THREE.Mesh(sg, m); mesh.renderOrder = 10 + k; scene.add(mesh); shell.push(mesh);
+  });
+  // ground shadow and a 120 mm scale line
+  var gc = document.createElement("canvas"); gc.width = gc.height = 256; var gx = gc.getContext("2d"), gg = gx.createRadialGradient(128, 128, 10, 128, 128, 128);
+  gg.addColorStop(0, "rgba(0,0,0,0.55)"); gg.addColorStop(1, "rgba(0,0,0,0)"); gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
+  ground = new THREE.Mesh(new THREE.PlaneGeometry(250, 170), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, depthWrite: false, fog: false }));
+  ground.position.set(60, 35, -0.6); ground.renderOrder = 1; scene.add(ground);
+  var lg = new THREE.BufferGeometry().setFromPoints([[0.4, -9, 0], [119.5, -9, 0], [0.4, -11.5, 0], [0.4, -6.5, 0], [119.5, -11.5, 0], [119.5, -6.5, 0]].map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+  lg.setIndex([0, 1, 2, 3, 4, 5]);
+  dimLine = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.ink), transparent: true, opacity: 0.4 })); scene.add(dimLine);
+  // the slice of cells with their distance to the skin
+  var S = SIM.slice, dm = arr(S.d, Uint8Array), mm = arr(S.m, Uint8Array), pp = [], dd = [], i, k;
+  for (i = 0; i < S.nx; i++) for (k = 0; k < S.nz; k++) if (mm[i * S.nz + k]) { pp.push(S.org[0] + (i + 0.5) * S.h, S.y, S.org[2] + (k + 0.5) * S.h); dd.push(dm[i * S.nz + k]); }
+  var best = 0, bi = 0, sk = -1; for (i = 0; i < dd.length; i++) { if (dd[i] > best) { best = dd[i]; bi = i; } if (sk < 0 && dd[i] === 1 && pp[3 * i + 2] > 26 && pp[3 * i + 2] < 30) sk = i; }
+  S.deepP = [pp[3 * bi], S.y, pp[3 * bi + 2]]; S.skinP = sk >= 0 ? [pp[3 * sk], S.y, pp[3 * sk + 2]] : [2, S.y, 28];
+  var pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute(pp, 3)); pg.setAttribute("d", new THREE.Float32BufferAttribute(dd, 1));
+  slicePts = new THREE.Points(pg, new THREE.ShaderMaterial({
+    uniforms: { uWave: { value: 0 }, uAlpha: { value: 0 }, uScale: { value: 600 }, uSize: { value: S.h * 0.78 }, uMax: { value: S.dmax }, cA: { value: new THREE.Color(COL.worm) }, cB: { value: new THREE.Color(COL.cast) }, cDim: { value: new THREE.Color(COL.foam) } },
+    vertexShader: "attribute float d; uniform float uScale; uniform float uSize; varying float vD; void main(){ vD = d; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = uSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }",
+    fragmentShader: "uniform float uWave; uniform float uAlpha; uniform float uMax; uniform vec3 cA; uniform vec3 cB; uniform vec3 cDim; varying float vD; void main(){ vec2 q = gl_PointCoord - 0.5; if (max(abs(q.x), abs(q.y)) > 0.42) discard; float lit = smoothstep(vD - 0.9, vD + 0.2, uWave); vec3 c = mix(cDim * 0.45, mix(cA, cB, clamp((vD - 1.0) / (uMax - 1.0), 0.0, 1.0)), lit); float front = 1.0 - smoothstep(0.0, 1.6, abs(uWave - vD)); gl_FragColor = vec4(c + front * 0.25 * lit, uAlpha); }",
+    transparent: true, depthWrite: false
+  })); slicePts.renderOrder = 5; slicePts.visible = false; scene.add(slicePts);
+  // trial-direction arrows
+  var shaft = new THREE.CylinderGeometry(0.11, 0.11, 1, 8); shaft.translate(0, 0.5, 0); var head = new THREE.ConeGeometry(0.42, 1.3, 10); head.translate(0, 0.65, 0);
+  for (i = 0; i < 6; i++) {
+    var mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(i === 5 ? COL.worm : COL.ink), transparent: true, opacity: 0, depthTest: false, fog: false });
+    var g = new THREE.Group(), a = new THREE.Mesh(shaft, mat), b = new THREE.Mesh(head, mat); g.add(a); g.add(b); g.visible = false; a.renderOrder = b.renderOrder = 30; scene.add(g);
+    arrows.push({ g: g, shaft: a, head: b, mat: mat });
+  }
+  var rt = ringTex();
+  for (i = 0; i < 9; i++) { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: rt, color: new THREE.Color(COL.worm), transparent: true, opacity: 0, depthTest: false, fog: false })); sp.renderOrder = 31; sp.visible = false; scene.add(sp); ringSprites.push(sp); }
+}
+
+// one run on screen: the eaten balls, the crawling worms, their glow
+var GEO = {}, TEX = {};
+function RunView() {
+  if (!GEO.lo) { GEO.lo = new THREE.IcosahedronGeometry(1, 1); GEO.hi = new THREE.IcosahedronGeometry(1, 2); GEO.body = new THREE.IcosahedronGeometry(1, 2); TEX.glow = glowTex();
+    [GEO.lo, GEO.hi, GEO.body].forEach(function (g) { var p = g.attributes.position, n = g.attributes.normal; for (var i = 0; i < p.count; i++) n.setXYZ(i, p.getX(i), p.getY(i), p.getZ(i)); }); }
+  this.NH = 600; this.MAX = 15000; this.NB = 360; this.cut = -1e9;
+  this.mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, transparent: true, opacity: 1 });
+  this.hi = new THREE.InstancedMesh(GEO.hi, this.mat, this.NH); this.lo = new THREE.InstancedMesh(GEO.lo, this.mat, this.MAX);
+  this.bodyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: new THREE.Color(COL.worm), emissiveIntensity: 0.45, roughness: 0.5, transparent: true, opacity: 1 });
+  this.body = new THREE.InstancedMesh(GEO.body, this.bodyMat, this.NB);
+  if (!GEO.door) GEO.door = new THREE.RingGeometry(0.78, 1, 40);
+  this.ND = 64; this.doorMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.worm), transparent: true, opacity: 1, side: THREE.DoubleSide, depthWrite: false, fog: false });
+  this.doors = new THREE.InstancedMesh(GEO.door, this.doorMat, this.ND); this.doors.renderOrder = 12;
+  var gg = new THREE.BufferGeometry(); gg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(120 * 3), 3));
+  this.glow = new THREE.Points(gg, new THREE.PointsMaterial({ map: TEX.glow, color: new THREE.Color(COL.worm), size: 16, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false }));
+  this.glow.renderOrder = 20; this.glow.frustumCulled = false;
+  this.group = new THREE.Group(); [this.hi, this.lo, this.body, this.glow, this.doors].forEach(function (o) { o.frustumCulled = false; this.group.add(o); }, this);
+  var c = new THREE.Color(); this.hi.setColorAt(0, c); this.lo.setColorAt(0, c); this.body.setColorAt(0, c);
+  this.hi.count = this.lo.count = this.body.count = this.doors.count = 0; this.run = null; this.s = null; this.r0 = this.r1 = 0; this.heads = [];
+  scene.add(this.group);
+}
+var _m = new THREE.Matrix4(), _c = new THREE.Color(), _cBase = new THREE.Color(COL.cast), _cHot = new THREE.Color(COL.worm), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _sc = new THREE.Vector3(), _p = new THREE.Vector3(), _X = new THREE.Vector3(1, 0, 0), _cSeg = new THREE.Color();
+// The script only eats inside the volume and, away from a door, only below the protected skin. A ball that would reach past that
+// plane is flattened against it (squashed along the plane's normal and moved in), so the picture shows what was really eaten.
+var HULL = [], _Z = new THREE.Vector3(0, 0, 1), _n = new THREE.Vector3();
+function hullFit(m, inset) {
+  var e = m.elements;
+  for (var h = 0; h < HULL.length; h++) {
+    var H = HULL[h], nx = H[0], ny = H[1], nz = H[2], din = H[3] - inset - (nx * e[12] + ny * e[13] + nz * e[14]);
+    var ax = nx * e[0] + ny * e[1] + nz * e[2], ay = nx * e[4] + ny * e[5] + nz * e[6], az = nx * e[8] + ny * e[9] + nz * e[10], ext = Math.sqrt(ax * ax + ay * ay + az * az);
+    if (din >= ext || ext < 1e-6) continue;
+    if (din < -0.8 * ext) din = -0.8 * ext;
+    var f = (ext + din) / (2 * ext), sh = (ext - din) / 2;
+    for (var c = 0; c < 3; c++) { var k = 4 * c, g = (f - 1) * (nx * e[k] + ny * e[k + 1] + nz * e[k + 2]); e[k] += g * nx; e[k + 1] += g * ny; e[k + 2] += g * nz; }
+    e[12] -= sh * nx; e[13] -= sh * ny; e[14] -= sh * nz;
+  }
+}
+RunView.prototype.put = function (k, scale, heat) {
+  var i = this.s.order[k], run = this.run, air = !(run.flags[i] & 16), r = air ? 0.6 : run.rad[i] * scale, st = air ? 1 : run.str[i];
+  if (run.pos[3 * i + 1] < this.cut) r = 0;
+  if (st > 1.01) { _v.set(run.dir[3 * i], run.dir[3 * i + 1], run.dir[3 * i + 2]); _q.setFromUnitVectors(_X, _v); _sc.set(r * st, r, r); _p.set(run.pos[3 * i], run.pos[3 * i + 1], run.pos[3 * i + 2]); _m.compose(_p, _q, _sc); }
+  else { _m.makeScale(r, r, r); _m.setPosition(run.pos[3 * i], run.pos[3 * i + 1], run.pos[3 * i + 2]); }
+  if (r > 0 && !air) hullFit(_m, run.ent[i] ? 0 : run.skin);
+  var j = ((i * 2654435761) >>> 0) / 4294967296, sh = 0.93 + 0.07 * j;
+  if (air) _c.copy(_cHot).multiplyScalar(0.8); else _c.copy(_cBase).multiplyScalar(sh).lerp(_cHot, heat);
+  if (k < this.NH) { this.hi.setMatrixAt(k, _m); this.hi.setColorAt(k, _c); } else { this.lo.setMatrixAt(k - this.NH, _m); this.lo.setColorAt(k - this.NH, _c); }
+};
+RunView.prototype.setRun = function (run, s) {
+  if (this.run === run && this.s === s) return;
+  this.run = run; this.s = s; var n = Math.min(run.nS, this.MAX + this.NH);
+  for (var k = 0; k < n; k++) this.put(k, 1, 0);
+  this.n = n; this.r0 = this.r1 = 0; this.flush();
+};
+RunView.prototype.setCut = function (y) { if (Math.abs(y - this.cut) < 0.05 || !this.run) { return; } this.cut = y; for (var k = 0; k < this.n; k++) this.put(k, 1, 0); this.r0 = this.r1 = 0; };
+RunView.prototype.flush = function () { this.hi.instanceMatrix.needsUpdate = this.lo.instanceMatrix.needsUpdate = true; this.hi.instanceColor.needsUpdate = this.lo.instanceColor.needsUpdate = true; };
+// where a worm's head is at time tau (h = fractional step index within the whole run, -1 if not started)
+RunView.prototype.headAt = function (w, tau, back, out) {
+  var run = this.run, at = this.s.at, a = run.wf[w], b = run.wf[w + 1]; if (b <= a) return false;
+  var i = ub(at, tau, a, b) - 1; if (i < a) return false;
+  var f = i + 1 < b ? clamp((tau - at[i]) / Math.max(1e-4, at[i + 1] - at[i]), 0, 1) : 0, h = i + f - back;
+  if (h < a) h = a; var i0 = Math.floor(h), fr = h - i0, i1 = Math.min(b - 1, i0 + 1), p = run.pos;
+  out.set(lerp(p[3 * i0], p[3 * i1], fr), lerp(p[3 * i0 + 1], p[3 * i1 + 1], fr), lerp(p[3 * i0 + 2], p[3 * i1 + 2], fr)); return true;
+};
+// a ring on the skin at every door that has been bored so far
+RunView.prototype.placeDoors = function () {
+  var run = this.run, s = this.s, tau = this.tau, alpha = this.alpha, k; if (!run || tau === undefined) return;
+  var nd = Math.min(this.bored, this.ND), q0 = run.wp0;
+  for (k = 0; k < nd; k++) {
+    var wd = s.skinW[k], ag = tau - s.skin[k], dr = q0[3 * wd + 1] < this.cut ? 0 : run.wr[wd] * (1.15 + 1.6 * (1 - ease(clamp(ag / 0.7, 0, 1))));
+    _n.set(run.wn[3 * wd], run.wn[3 * wd + 1], run.wn[3 * wd + 2]); _q.setFromUnitVectors(_Z, _n);
+    _p.set(q0[3 * wd] + 0.5 * _n.x, q0[3 * wd + 1] + 0.5 * _n.y, q0[3 * wd + 2] + 0.5 * _n.z); _sc.set(dr, dr, dr); _m.compose(_p, _q, _sc); this.doors.setMatrixAt(k, _m);
+  }
+  this.doors.count = nd; this.doors.instanceMatrix.needsUpdate = true; this.doorMat.opacity = 0.95 * alpha;
+};
+RunView.prototype.update = function (tau, alpha) {
+  var run = this.run, s = this.s; if (!run) return;
+  var cnt = Math.min(this.n, ub(s.ats, tau)), HOT = 1.6, k;
+  var r0 = ub(s.ats, tau - HOT), r1 = cnt;
+  for (k = this.r0; k < this.r1; k++) if (k < r0 || k >= r1) this.put(k, 1, 0);
+  for (k = r0; k < r1; k++) { var age = tau - s.ats[k]; this.put(k, 0.12 + 0.88 * ease(age / s.grow[k]), Math.pow(1 - age / HOT, 1.6) * 0.85); }
+  this.r0 = r0; this.r1 = r1; this.flush();
+  this.hi.count = Math.min(cnt, this.NH); this.lo.count = Math.max(0, cnt - this.NH);
+  this.shown = cnt; this.eaten = cnt > 0 ? s.cum[cnt - 1] : 0; this.wormsStarted = ub(s.wss, tau); this.bored = ub(s.skin, tau);
+  this.mat.opacity = alpha; this.bodyMat.opacity = alpha; this.glow.material.opacity = 0.85 * alpha;
+  this.tau = tau; this.alpha = alpha; this.placeDoors();
+  // the worms themselves: a head and a tapering tail along the path already eaten
+  var nb = 0, nh = 0, gp = this.glow.geometry.attributes.position, SEG = 7; this.heads.length = 0;
+  for (var w = 0; w < run.nW && nb + SEG <= this.NB && nh < 120; w++) {
+    if (tau < s.ws[w] || tau > s.we[w] + 0.25) continue;
+    var fade = 1 - seg(tau, s.we[w], s.we[w] + 0.25), rw = run.wr[w];
+    for (var j = 0; j < SEG; j++) {
+      if (!this.headAt(w, tau, j * 0.85, _v)) break;
+      var rr = rw * (0.66 - 0.05 * j) * fade; _m.makeScale(rr, rr, rr); _m.setPosition(_v.x, _v.y, _v.z);
+      _cSeg.copy(_cHot).multiplyScalar(j === 0 ? 1.0 : j % 2 ? 0.62 : 0.86); this.body.setColorAt(nb, _cSeg); this.body.setMatrixAt(nb++, _m);
+      if (j === 0) { gp.setXYZ(nh++, _v.x, _v.y, _v.z); this.heads.push(w); }
+    }
+  }
+  this.body.count = nb; this.body.instanceMatrix.needsUpdate = true; this.body.instanceColor.needsUpdate = true; this.glow.geometry.setDrawRange(0, nh); gp.needsUpdate = true;
+};
+var viewA, viewB;
+
+// ------------------------------------------------------------------ labels pinned to 3D points
+var labs = {}, labHost = $("#labels"), vw = 1, vh = 1;
+function label(id, p, html, alpha, cls, dx, dy) {
+  var el = labs[id];
+  if (alpha <= 0.01) { if (el) el.style.opacity = 0; return; }
+  if (!el) { el = labs[id] = document.createElement("div"); labHost.appendChild(el); }
+  _v.set(p[0], p[1], p[2]).project(camera);
+  if (_v.z > 1) { el.style.opacity = 0; return; }
+  var c = "lab " + (cls || "") + (lang === "fa" && !/num/.test(cls || "") ? " fa" : "");
+  if (el.className !== c) el.className = c;
+  if (el._h !== html) { el.innerHTML = html; el._h = html; }
+  el.style.opacity = alpha;
+  el.style.transform = "translate(-50%,-50%) translate(" + (VR.x + (_v.x * 0.5 + 0.5) * VR.w + (dx || 0)).toFixed(1) + "px," + (VR.top + (-_v.y * 0.5 + 0.5) * VR.h + (dy || 0)).toFixed(1) + "px)";
+}
+function hideLabels(prefix) { for (var k in labs) if (!prefix || k.indexOf(prefix) === 0) labs[k].style.opacity = 0; }
+
+// ------------------------------------------------------------------ camera
+var cam = { az: -62, el: 22, dist: 300, tx: 60, ty: 33, tz: 27 }, camFree = false, fit = 1;
+function headOfFeatured(t, out) {
+  var s = RUN.main.sched.film, w = t < s.we[0] + 1.4 ? 0 : t < s.we[1] + 0.3 ? 1 : 2, tt = Math.max(t - 0.45, s.ws[w]);
+  if (t < s.ws[w]) { var q = RUN.main.wp0; out.set(q[3 * w], q[3 * w + 1], q[3 * w + 2]); return; }
+  if (!viewA.headAt(w, Math.min(tt, s.we[w]), 0, out)) out.set(FIRST.p0[0], FIRST.p0[1], FIRST.p0[2]);
+}
+var KEYS;
+function buildKeys() {
+  var p0 = FIRST.p0, C = [CENTER.x, CENTER.y, CENTER.z], H = "head", d0 = FIRST.d0;
+  // three-quarter view of the first door, from outside the face it is on (higher up when the door is in the top)
+  var n0 = RUN.main.wn, top = Math.abs(n0[2]) > 0.7, sg = top ? 1 : ((-n0[1] * d0[0] + n0[0] * d0[1]) > 0 ? -1 : 1), E0 = top ? 16 : 0;
+  var near = function (a, ref) { return a - 360 * Math.round((a - ref) / 360); };
+  var A0 = near(top ? -100 : Math.atan2(n0[1], n0[0]) * 180 / Math.PI + sg * 40, -85), BK = near(-58, A0 - sg * 26) + 58;
+  KEYS = [
+    { t: 0, az: -58, el: 22, dist: 255, tg: C }, { t: T.title[1], az: -70, el: 20, dist: 250, tg: C },
+    { t: T.cells[0] + 3, az: -90, el: 9, dist: 218, tg: C }, { t: T.cells[1] - 2.5, az: -85, el: 12, dist: 218, tg: C },
+    { t: T.enter[0] + 1.6, az: A0 + sg * 5, el: 16 + E0, dist: 140, tg: p0 }, { t: T.enter[1], az: A0, el: 14 + E0, dist: 104, tg: H },
+    { t: T.dec[0][0] + 1.2, az: A0 - sg * 5, el: 12 + E0, dist: 78, tg: H }, { t: T.choose[1] - 0.5, az: A0 - sg * 10, el: 13 + E0, dist: 84, tg: H },
+    { t: T.choose[1] + 3, az: A0 - sg * 14, el: 15 + E0, dist: 128, tg: H }, { t: T.rules[1] - 4, az: A0 - sg * 26, el: 18 + E0 / 2, dist: 158, tg: H },
+    { t: T.rules[1] + 2.5, az: -58 + BK, el: 24, dist: 255, tg: C }, { t: T.family[1], az: 10 + BK, el: 26, dist: 255, tg: C },
+    { t: T.enough[1], az: 44 + BK, el: 22, dist: 248, tg: C },
+    { t: T.params[0] + 0.01, az: -66, el: 22, dist: 268, tg: C }, { t: T.params[1] - 0.01, az: -24, el: 24, dist: 268, tg: C },
+    { t: T.pockets[0] + 0.01, az: -104, el: 16, dist: 232, tg: C }, { t: T.pockets[1], az: -72, el: 20, dist: 226, tg: C },
+    { t: T.surface[0] + 2, az: -62, el: 24, dist: 240, tg: C }, { t: T.surface[1], az: -112, el: 18, dist: 232, tg: C }, { t: DUR, az: -100, el: 20, dist: 240, tg: C }
+  ];
+}
+var _h = new THREE.Vector3();
+function keyTarget(k, t, out) { if (k.tg === "head") { headOfFeatured(t, _h); out.copy(_h); } else out.set(k.tg[0], k.tg[1], k.tg[2]); }
+var _ta = new THREE.Vector3(), _tb = new THREE.Vector3();
+function autoCam(t) {
+  var i = 0; while (i < KEYS.length - 2 && KEYS[i + 1].t <= t) i++;
+  var a = KEYS[i], b = KEYS[i + 1], u = ease(seg(t, a.t, b.t));
+  keyTarget(a, t, _ta); keyTarget(b, t, _tb);
+  cam.az = lerp(a.az, b.az, u); cam.el = lerp(a.el, b.el, u); cam.dist = lerp(a.dist, b.dist, u);
+  cam.tx = lerp(_ta.x, _tb.x, u); cam.ty = lerp(_ta.y, _tb.y, u); cam.tz = lerp(_ta.z, _tb.z, u);
+}
+function placeCamera(aspect) {
+  var a = cam.az * Math.PI / 180, e = cam.el * Math.PI / 180, wide = cam.dist > 180 ? Math.max(1, 1.18 / aspect) : Math.max(1, 0.8 / aspect), d = cam.dist * wide;
+  camera.aspect = aspect; camera.position.set(cam.tx + d * Math.cos(e) * Math.cos(a), cam.ty + d * Math.cos(e) * Math.sin(a), cam.tz + d * Math.sin(e));
+  camera.lookAt(cam.tx, cam.ty, cam.tz); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+}
+function bindCamera() {
+  var drag = null, pts = {}, pinch = 0;
+  function free() { if (!camFree) { camFree = true; $("#bCam").setAttribute("aria-pressed", "false"); } }
+  canvas.addEventListener("pointerdown", function (e) { canvas.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; drag = [e.clientX, e.clientY]; pinch = 0; });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY]; var ids = Object.keys(pts);
+    if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]], dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { free(); cam.dist = clamp(cam.dist * pinch / dd, 40, 700); } pinch = dd; return; }
+    if (!drag) return; var dx = e.clientX - drag[0], dy = e.clientY - drag[1]; if (Math.abs(dx) + Math.abs(dy) < 2 && !camFree) return;
+    free(); cam.az -= dx * 0.35; cam.el = clamp(cam.el + dy * 0.3, -12, 86); drag = [e.clientX, e.clientY]; if (!playing) frame(0, true);
+  });
+  function up(e) { delete pts[e.pointerId]; drag = null; pinch = 0; }
+  canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+  canvas.addEventListener("wheel", function (e) { if (EMBED && !e.ctrlKey && !e.metaKey) return; e.preventDefault(); free(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 40, 700); if (!playing) frame(0, true); }, { passive: false });
+}
+
+// ------------------------------------------------------------------ what each moment shows
+var time = 0, playing = true, speed = 1, split = false, explore = { run: "main", t: 0, cut: -6 }, curCh = -1, curPair = -2;
+function chapterAt(t) { for (var i = CH.length - 1; i >= 0; i--) if (t >= CH[i][0]) return i; return 0; }
+function setArrow(k, from, dir, len, op) {
+  var a = arrows[k]; if (op <= 0.01) { a.g.visible = false; return; }
+  a.g.visible = true; a.mat.opacity = op; a.g.position.set(from[0], from[1], from[2]);
+  _v.set(dir[0], dir[1], dir[2]).normalize(); _q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _v); a.g.quaternion.copy(_q);
+  a.shaft.scale.set(1, Math.max(0.01, len - 1.2), 1); a.head.position.set(0, Math.max(0.01, len - 1.2), 0);
+}
+function ring(k, p, alpha, size) { var s = ringSprites[k]; if (alpha <= 0.01) { s.visible = false; return; } s.visible = true; s.position.set(p[0], p[1], p[2]); s.material.opacity = alpha; s.scale.set(size, size, 1); }
+var cands, chosen, finalD;
+function showDecision(t) {
+  var L = TXT.lab[lang], run = RUN.main, any = false, k;
+  for (var d = 0; d < T.dec.length; d++) {
+    var a = T.dec[d][0], b = T.dec[d][1], st = T.dec[d][2]; if (t < a || t >= b) continue; any = true;
+    var u = (t - a) / (b - a), from = [run.pos[3 * (st - 1)], run.pos[3 * (st - 1) + 1], run.pos[3 * (st - 1) + 2]], len = run.wr[0] * 5.5, win = chosen[st];
+    var fan = ease(seg(u, 0.04, 0.2)), scores = seg(u, 0.24, 0.34), pick = ease(seg(u, 0.5, 0.6)), bend = ease(seg(u, 0.72, 0.82)), out = 1 - seg(u, 0.93, 1);
+    for (k = 0; k < 5; k++) {
+      var o = (st * 5 + k) * 5, dir = [cands[o], cands[o + 1], cands[o + 2]], isWin = k === win, op = fan * out * (isWin ? 1 - bend : 1 - 0.82 * pick);
+      setArrow(k, from, dir, len * fan, op * 0.95);
+      label("sc" + k, [from[0] + dir[0] * (len + 2.2), from[1] + dir[1] * (len + 2.2), from[2] + dir[2] * (len + 2.2)], cands[o + 3].toFixed(2), scores * out * (isWin ? 1 : 1 - 0.75 * pick), "num" + (isWin && pick > 0.5 ? " win" : ""), (k - 2) * 7, (k - 2) * 9);
+    }
+    setArrow(5, from, [finalD[3 * st], finalD[3 * st + 1], finalD[3 * st + 2]], len, bend * out);
+    var note = u < 0.24 ? L.five : u < 0.7 ? L.best : L.bend;
+    label("dnote", from, note, (d === 0 ? 1 : 0.0) * out * seg(u, 0.03, 0.1), "tag", 0, -84);
+  }
+  if (!any) { for (k = 0; k < 6; k++) arrows[k].g.visible = false; for (k = 0; k < 5; k++) label("sc" + k, [0, 0, 0], "", 0); label("dnote", [0, 0, 0], "", 0); }
+}
+function showNotes(t) {
+  var L = TXT.lab[lang], used = 0;
+  FIRST.notes.forEach(function (n, i) {
+    var a = seg(t, n.a, n.a + 0.3) * (1 - seg(t, n.b - 0.4, n.b));
+    label("n" + i, n.p, L[n.k], a, "tag", 0, n.dy || -30);
+    if (n.ring && a > 0 && used < 2) { var ph = ((t - n.a) * 0.9) % 1; ring(used++, n.p, a * (1 - ph) * 0.9, 5 + 16 * ph); }
+  });
+  var on = t > FIRST.bpFrom && t < FIRST.bpTo ? 0.8 : 0, bp = FIRST.bp, p = RUN.main.pos;
+  if (on && bp >= 0 && used < 3) ring(used++, [p[3 * bp], p[3 * bp + 1], p[3 * bp + 2]], on, 6.5);
+  for (; used < 3; used++) ring(used, [0, 0, 0], 0, 1);
+}
+function setPanel(a, b, key) {
+  function f(r) { var I = r.inputs; return { v: I.void_ratio.toFixed(2), r: I.tunnel_radius.toFixed(3), d: [I.dir_x, I.dir_y, I.dir_z].join("·"), u: (I.up_down > 0 ? "+" : I.up_down < 0 ? "−" : "") + Math.abs(I.up_down), w: I.wall_thickness ? I.wall_thickness + "·" + I.skin_thickness + " mm" : "0", s: String(I.seed), o: String(I.openness) }; }
+  var A = f(a), B = b ? f(b) : null, rows = [["pVoid", "v", "void_ratio"], ["pRad", "r", "tunnel_radius"], ["pOpen", "o", "openness"], ["pDir", "d", "dir"], ["pUd", "u", "up_down"], ["pWall", "w", "wall"], ["pSeed", "s", "seed"]];
+  rows.forEach(function (r) { var el = $("#" + r[0]), on = key === r[2]; el.textContent = B && A[r[1]] !== B[r[1]] ? A[r[1]] + " | " + B[r[1]] : A[r[1]]; el.className = on ? "par on" : "par"; });
+}
+function setNums(eaten, target, worms, wormsAll, steps, view) {
+  if (view && view.run) $("#vHoles").textContent = view.bored + " / " + view.run.meta.inputs.openness;
+  $("#vEaten").textContent = (eaten * 100).toFixed(1) + " %"; $("#meter").firstElementChild.style.width = clamp(eaten / Math.max(0.01, target) * 100, 0, 100).toFixed(1) + "%";
+  $("#vWorms").textContent = fmtNum(worms) + " / " + fmtNum(wormsAll); $("#vSteps").textContent = fmtNum(steps);
+}
+function setCaption(ch, pair) {
+  var cap = $("#cap"), c = TXT.cap[lang][ch], no = c[0], h = c[1], p = c[2], note = c[3];
+  if (ch === 7 && pair >= 0) { var q = TXT.pair[lang][pair], nar = canvas.clientWidth < 720, sides = lang === "fa" ? (nar ? ["بالا", "پایین"] : ["چپ", "راست"]) : (nar ? ["Top", "bottom"] : ["Left", "right"]);
+    var sub = function (x) { return x.replace("{A}", sides[0]).replace("{B}", sides[1]); };
+    no = (lang === "fa" ? "۷" : "7") + " · " + (pair + 1) + "/" + PAIRS.length; h = q[0]; p = sub(q[1]); note = sub(q[2]); }
+  cap.className = lang === "fa" ? "fa" : "";
+  cap.querySelector(".no").textContent = no ? (lang === "fa" ? "بخش " : "PART ") + no : "WORM EROSION V3"; cap.querySelector(".no").style.direction = lang === "fa" ? "rtl" : "ltr";
+  cap.querySelector("h1").innerHTML = fill(h); cap.querySelector("p").innerHTML = fill(p); var nt = cap.querySelector(".note"); nt.innerHTML = fill(note); nt.hidden = !note;
+}
+function showFinal(alpha, cutY) {
+  if (alpha > 0.01 && !finalMesh.length) {
+    var g = geoFrom(MESH.final_main);
+    var a = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(COL.foam), roughness: 0.9, metalness: 0, transparent: true, clippingPlanes: [clipY], side: THREE.FrontSide }));
+    var b = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(COL.cast), transparent: true, clippingPlanes: [clipY], side: THREE.BackSide, fog: false }));
+    a.renderOrder = 3; b.renderOrder = 2; scene.add(b); scene.add(a); finalMesh = [a, b];
+  }
+  finalMesh.forEach(function (m) { m.visible = alpha > 0.01; m.material.opacity = alpha; m.material.transparent = alpha < 0.999; m.material.depthWrite = alpha > 0.5; });
+}
+function showPockets(alpha) {
+  if (alpha > 0.01 && !pocketMesh) {
+    pocketMesh = new THREE.Mesh(geoFrom(MESH.pockets_poche), new THREE.MeshStandardMaterial({ color: new THREE.Color(COL.air), emissive: new THREE.Color(COL.air), emissiveIntensity: 0.18, roughness: 0.7, transparent: true, clippingPlanes: [clipY], side: THREE.DoubleSide }));
+    pocketMesh.renderOrder = 4; scene.add(pocketMesh);
+  }
+  if (pocketMesh) { pocketMesh.visible = alpha > 0.01; pocketMesh.material.opacity = alpha * 0.92; }
+}
+var lapseCache = {};
+function lapseOf(name, dur) { var k = name + ":" + dur; if (!lapseCache[k]) lapseCache[k] = lapseSched(RUN[name], dur); return lapseCache[k]; }
+
+function compose(t) {
+  var ch = chapterAt(t), L = TXT.lab[lang], main = RUN.main, film = main.sched.film, cut = -50, shellOp = 1, tunOp = 1, finalOp = 0, pockOp = 0, pair = -1, sliceA = 0;
+  split = false; viewB.group.visible = false;
+  if (ch <= 6) {
+    viewA.setRun(main, film); viewA.update(t, 1); setPanel(main, null, ch === 2 ? "tunnel_radius" : ch === 3 ? "dir" : ch === 6 ? "void_ratio" : "");
+    setNums(viewA.eaten, 0.5, viewA.wormsStarted, main.meta.worms, viewA.shown, viewA);
+  }
+  if (!camFree) { autoCam(Math.min(t, T.explore[0])); if (ch === 10) cam.az += explore.t * 3.5; }
+  viewRect(); if (ch === 7 && !VR.narrow && !camFree) cam.tz -= 12;
+  placeCamera(VR.w / Math.max(1, VR.h));
+  if (ch === 1) {
+    var u = t - T.cells[0], S = SIM.slice; cut = lerp(-8, S.y - 0.7, ease(seg(u, 0.8, 3.4))) + (S.y + 8) * -ease(seg(u, 12.2, 14));
+    sliceA = seg(u, 2.8, 4.4) * (1 - seg(u, 11.6, 12.6)); slicePts.material.uniforms.uWave.value = lerp(-1, S.dmax + 2, seg(u, 5.2, 10.4));
+    label("deep", S.deepP, lang === "fa" ? faNum(S.dmax) + " سلول تا پوسته" : S.dmax + " cells to the skin", seg(u, 9.6, 10.2) * (1 - seg(u, 11.6, 12.2)), "tag", 0, -34);
+    label("skin1", S.skinP, L.skin, seg(u, 5.6, 6.2) * (1 - seg(u, 11.6, 12.2)), "tag", 0, -30);
+  } else { label("deep", [0, 0, 0], "", 0); label("skin1", [0, 0, 0], "", 0); }
+  slicePts.visible = sliceA > 0.01; slicePts.material.uniforms.uAlpha.value = sliceA;
+  if (ch >= 2 && ch <= 4) { showDecision(t); showNotes(t); } else { showDecision(-1); showNotes(-1e9); }
+  var er = 3;
+  if ((ch === 5 || ch === 6 || ch === 10) && viewA.run) {
+    var rr_ = viewA.run, ss_ = viewA.s, tt_ = ch === 10 ? explore.t : t;
+    for (var w_ = 0; w_ < rr_.nW && er < 9; w_++) { if (rr_.wsrc[w_] !== 0) continue; var ag = tt_ - ss_.ws[w_]; if (ag < 0 || ag > 1.5) continue; ring(er++, [rr_.wp0[3 * w_], rr_.wp0[3 * w_ + 1], rr_.wp0[3 * w_ + 2]], 0.9 * (1 - ag / 1.5), 5 + 14 * ag / 1.5); }
+  }
+  for (; er < 9; er++) ring(er, [0, 0, 0], 0, 1);
+  if (ch === 7) {
+    var u7 = t - T.params[0]; pair = Math.min(PAIRS.length - 1, Math.floor(u7 / 9.5)); var lt = u7 - pair * 9.5, P = PAIRS[pair], ra = RUN[P[0]], rb = RUN[P[1]];
+    split = true; viewB.group.visible = true;
+    viewA.setRun(ra, lapseOf(P[0], 5.2)); viewB.setRun(rb, lapseOf(P[1], 5.2));
+    var fade = seg(lt, 0, 0.5) * (1 - seg(lt, 9.0, 9.5)); viewA.update(lt - 0.9, fade); viewB.update(lt - 0.9, fade);
+    setPanel(ra, rb, P[2]); setNums(viewA.eaten, ra.inputs.void_ratio, viewA.wormsStarted, ra.meta.worms, Math.round(viewA.shown * ra.meta.steps / ra.nS), viewA);
+    var fa = function (r, v) { return (v.eaten * 100).toFixed(0) + " % · " + fmtNum(v.wormsStarted) + " worms · " + v.bored + " bored in"; };
+    var name = { openness: function (r) { return "openness " + r.inputs.openness; }, void_ratio: function (r) { return r.inputs.void_ratio.toFixed(2); }, tunnel_radius: function (r) { return r.inputs.tunnel_radius.toFixed(3) + " = " + r.meta.r_mm.toFixed(1) + " mm"; }, dir: function (r) { return [r.inputs.dir_x, r.inputs.dir_y, r.inputs.dir_z].join(" · "); }, up_down: function (r) { return (r.inputs.up_down > 0 ? "+" : "−") + Math.abs(r.inputs.up_down); }, seed: function (r) { return "seed " + r.inputs.seed; } }[P[2]];
+    $("#splitA").firstElementChild.textContent = name(ra); $("#splitA").lastElementChild.textContent = fa(ra, viewA);
+    $("#splitB").firstElementChild.textContent = name(rb); $("#splitB").lastElementChild.textContent = fa(rb, viewB);
+    $("#splitA").style.opacity = $("#splitB").style.opacity = fade;
+  }
+  if (ch === 8) {
+    var u8 = t - T.pockets[0], rp = RUN.poche; viewA.setRun(rp, lapseOf("poche", 3.2)); viewA.update(u8 - 0.4, seg(u8, 0, 0.6));
+    cut = lerp(-8, SIM.slice.y, ease(seg(u8, 3.4, 6.2))); pockOp = ease(seg(u8, 5.2, 7.2)); setPanel(rp, null, "wall");
+    setNums(viewA.eaten, 0.22, viewA.wormsStarted, rp.meta.worms, viewA.shown, viewA);
+  }
+  if (ch === 9) {
+    var u9 = t - T.surface[0]; viewA.setRun(main, lapseOf("main", 1)); finalOp = ease(seg(u9, 1.2, 3.4)); tunOp = 1 - ease(seg(u9, 1.6, 3.2)); shellOp = 1 - ease(seg(u9, 1.0, 3.0));
+    viewA.update(99, tunOp); cut = lerp(-8, SIM.slice.y, ease(seg(u9, 5.5, 10.5))); setPanel(main, null, ""); setNums(main.meta.void, 0.5, main.meta.worms, main.meta.worms, main.meta.steps, viewA);
+  }
+  if (ch === 10) {
+    var re = RUN[explore.run]; viewA.setRun(re, lapseOf(explore.run, 6)); viewA.update(explore.t, 1); cut = explore.cut; pockOp = explore.run === "poche" ? ease(seg(explore.t, 6, 7.5)) : 0;
+    setPanel(re, null, ""); setNums(viewA.eaten, re.inputs.void_ratio, viewA.wormsStarted, re.meta.worms, Math.round(viewA.shown * re.meta.steps / re.nS), viewA);
+  }
+  viewA.setCut(cut); viewA.placeDoors(); viewA.flush(); $("#nums").hidden = split;
+  viewA.group.visible = tunOp > 0.01; clipY.constant = -cut; uni.uOpacity.value = shellOp; shell.forEach(function (m) { m.visible = shellOp > 0.01; });
+  showFinal(finalOp); showPockets(pockOp);
+  label("dim", [60, -9, 0], L.mm, (ch === 0 ? seg(t, 0.6, 1.4) : 0) * (1 - seg(t, T.title[1] - 0.8, T.title[1])), "bare", 0, 14); dimLine.material.opacity = 0.4 * (ch === 0 ? 1 : 1 - seg(t, T.cells[0], T.cells[0] + 1)); dimLine.visible = dimLine.material.opacity > 0.01;
+  if (ch !== curCh || pair !== curPair) { curCh = ch; curPair = pair; setCaption(ch, pair); markTicks(ch); $("#lab").hidden = ch !== 10; if (ch !== 7) { $("#splitA").hidden = $("#splitB").hidden = $("#divider").hidden = true; } else { $("#splitA").hidden = $("#splitB").hidden = $("#divider").hidden = false; } layoutSplit(); $("#cap").style.bottom = ($("#bar").offsetHeight + 6) + "px"; }
+}
+
+// ------------------------------------------------------------------ drawing a frame
+var VR = { x: 0, top: 0, w: 1, h: 1, narrow: false };
+function viewRect() {
+  var W = canvas.clientWidth, H = canvas.clientHeight, cap = $("#cap"); VR.narrow = W < 720;
+  if (VR.narrow) { var top = 54, bot = Math.max(top + 120, cap.offsetTop - 6); VR.x = 0; VR.top = top; VR.w = W; VR.h = bot - top; }
+  else { VR.x = 0; VR.top = 0; VR.w = W; VR.h = H; }
+  return VR;
+}
+function layoutSplit() {
+  var R = viewRect(), A = $("#splitA"), B = $("#splitB"), D = $("#divider");
+  if (R.narrow) { A.style.cssText = "left:0;width:100%;top:" + (R.top + 2) + "px;opacity:" + A.style.opacity; B.style.cssText = "left:0;width:100%;top:" + (R.top + R.h / 2 + 4) + "px;opacity:" + B.style.opacity; D.style.cssText = "left:0;right:0;top:" + (R.top + R.h / 2) + "px;height:1px"; }
+  else { A.style.cssText = "left:0;width:50%;top:76px;opacity:" + A.style.opacity; B.style.cssText = "left:50%;width:50%;top:76px;opacity:" + B.style.opacity; D.style.cssText = "top:70px;bottom:120px;left:50%;width:1px"; }
+}
+function draw() {
+  var W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
+  var pr = renderer.getPixelRatio(); if (canvas.width !== Math.round(W * pr) || canvas.height !== Math.round(H * pr)) renderer.setSize(W, H, false);
+  var R = viewRect(), by = H - R.top - R.h;                 // WebGL counts from the bottom
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
+  slicePts.material.uniforms.uScale.value = R.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
+  if (!split) { placeCamera(R.w / R.h); renderer.setViewport(R.x, by, R.w, R.h); renderer.render(scene, camera); return; }
+  var rects = R.narrow ? [[0, by + R.h / 2, W, R.h / 2], [0, by, W, R.h / 2]] : [[0, 0, W / 2, H], [W / 2, 0, W / 2, H]];
+  renderer.setScissorTest(true);
+  for (var k = 0; k < 2; k++) {
+    var r = rects[k]; viewA.group.visible = k === 0; viewB.group.visible = k === 1;
+    renderer.setViewport(r[0], r[1], r[2], r[3]); renderer.setScissor(r[0], r[1], r[2], r[3]); placeCamera(r[2] / r[3]); renderer.render(scene, camera);
+  }
+  renderer.setScissorTest(false);
+}
+var last = 0;
+function frame(now, once) {
+  if (dead) return;
+  var dt = once ? 0 : Math.min(0.05, (now - last) / 1000 || 0); last = now;
+  if (playing && !once) {
+    if (curCh === 10) { explore.t += dt * speed; }
+    else { time = Math.min(DUR, time + dt * speed); }
+  }
+  if (time >= T.explore[0] && curCh !== 10) { explore.t = 0; }
+  compose(time);
+  draw();
+  if (!seeking) $("#seek").value = time;
+  var m = Math.floor(time / 60), s = Math.floor(time % 60); $("#time").textContent = m + ":" + (s < 10 ? "0" : "") + s + " / " + Math.floor(DUR / 60) + ":" + ("0" + Math.floor(DUR % 60)).slice(-2);
+  if (!once && !held) requestAnimationFrame(frame);
+}
+
+// ------------------------------------------------------------------ controls
+var seeking = false;
+function markTicks(ch) { var b = $("#ticks").children; for (var i = 0; i < b.length; i++) b[i].className = (lang === "fa" ? "fa" : "") + (i === ch ? " cur" : ""); }
+function buildTicks() {
+  var host = $("#ticks"); host.innerHTML = "";
+  CH.forEach(function (c, i) {
+    var b = document.createElement("button"); b.type = "button"; b.style.left = (c[0] / DUR * 100) + "%"; b.style.width = "calc(" + ((c[1] - c[0]) / DUR * 100) + "% - 2px)";
+    b.textContent = TXT.ui[lang].ch[i]; b.title = TXT.ui[lang].ch[i]; b.addEventListener("click", function () { seekTo(c[0] + 0.01); }); host.appendChild(b);
+  });
+  markTicks(curCh);
+}
+function seekTo(t) { time = clamp(t, 0, DUR); if (time < T.explore[0]) explore.t = 0; if (!playing) frame(0, true); }
+function setPlaying(p) { playing = p; $("#play").textContent = p ? "❚❚" : "▶"; }
+function buildLab() {
+  var host = $("#lab"), U = TXT.ui[lang]; host.innerHTML = "";
+  var names = { main: "20 holes", open1: "1 hole", open5: "5 holes", open60: "60 holes", void20: "void 0.20", void70: "void 0.70", rad030: "radius 0.030", rad075: "radius 0.075", dirx: "dir 1·0.1·0.1", dirz: "dir 0.15·0.15·1", sink: "up_down −1", rise: "up_down +1", seed2: "another seed", poche: "wall 1.8 · skin 2.6" };
+  LABRUNS.forEach(function (n) {
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = names[n]; b.setAttribute("aria-pressed", String(explore.run === n));
+    b.addEventListener("click", function () { explore.run = n; explore.t = 0; setPlaying(true); buildLab(); }); host.appendChild(b);
+  });
+  var l = document.createElement("label"); l.innerHTML = "<span>" + U.cut + "</span>"; var r = document.createElement("input"); r.type = "range"; r.id = "cut"; r.min = -6; r.max = 72; r.step = 0.5; r.value = explore.cut;
+  r.addEventListener("input", function () { explore.cut = +r.value; if (!playing) frame(0, true); }); l.appendChild(r); host.appendChild(l);
+}
+function applyLang() {
+  var U = TXT.ui[lang]; document.documentElement.lang = lang;
+  $("#bLang").textContent = lang === "fa" ? "EN" : "فا"; $("#bCam").textContent = U.cam; $("#kHoles").textContent = U.holes;
+  $("#bVol").textContent = "→ " + U.vol[VOL === "box" ? "wedge" : "box"]; $("#bVol").style.fontFamily = lang === "fa" ? "var(--f-fa)" : ""; $("#kEaten").textContent = U.eaten; $("#kWorms").textContent = U.worms; $("#kSteps").textContent = U.steps;
+  ["bCam", "kEaten", "kWorms", "kSteps", "kHoles"].forEach(function (id) { $("#" + id).style.fontFamily = lang === "fa" ? "var(--f-fa)" : ""; });
+  buildTicks(); buildLab(); hideLabels(); for (var k in labs) labs[k]._h = null; curCh = -1; if (!playing && scene) frame(0, true);
+}
+function bindUI() {
+  $("#play").addEventListener("click", function () { if (!playing && time >= DUR - 0.01 && curCh !== 10) time = 0; setPlaying(!playing); });
+  var sk = $("#seek"); sk.max = DUR;
+  sk.addEventListener("input", function () { seeking = true; seekTo(+sk.value); }); sk.addEventListener("change", function () { seeking = false; });
+  $("#bLang").addEventListener("click", function () { lang = lang === "fa" ? "en" : "fa"; try { localStorage.setItem("worms-lang", lang); } catch (e) {} applyLang(); });
+  $("#bCam").addEventListener("click", function () { camFree = !camFree ? true : false; $("#bCam").setAttribute("aria-pressed", String(!camFree)); if (!playing) frame(0, true); });
+  $("#bVol").addEventListener("click", function () { bootWormFilm(VOL === "box" ? "wedge" : "box", curCh); });
+  $("#bSpeed").addEventListener("click", function () { speed = speed === 1 ? 2 : speed === 2 ? 0.5 : 1; $("#bSpeed").textContent = speed + "×"; });
+  onKey = function (e) { if (e.target && /INPUT|BUTTON/.test(e.target.tagName)) return; if (e.code === "Space") { e.preventDefault(); $("#play").click(); } if (e.code === "ArrowRight") seekTo(time + 2); if (e.code === "ArrowLeft") seekTo(time - 2); }; window.addEventListener("keydown", onKey);
+  if (window.ResizeObserver) (resizeObs = new ResizeObserver(function () { if (dead) return; layoutSplit(); $("#cap").style.bottom = ($("#bar").offsetHeight + 6) + "px"; curCh = -1; if (!playing) frame(0, true); })).observe($("#app"));
+  bindCamera();
+}
+
+// ------------------------------------------------------------------ start
+function start(data) {
+  if (dead) return;
+  SIM = data[0]; MESH = data[1]; FACTS = SIM.facts;
+  FACTS.volen = VOL === "box" ? "a box, 120 × 70 × 50 mm" : "a wedge, 120 × 70 mm, 25 to 50 mm high";
+  FACTS.volfa = VOL === "box" ? "یک باکس، ۱۲۰ × ۷۰ × ۵۰ میلی‌متر" : "یک وج، کف ۱۲۰ × ۷۰ و ارتفاع ۲۵ تا ۵۰ میلی‌متر";
+  var b0 = SIM.bounds[0], b1 = SIM.bounds[1];
+  HULL = [[-1, 0, 0, -b0[0]], [1, 0, 0, b1[0]], [0, -1, 0, -b0[1]], [0, 1, 0, b1[1]], [0, 0, -1, -b0[2]], [0, 0, 1, b1[2]]];
+  if (VOL === "wedge") { var hl = Math.sqrt(120 * 120 + 25 * 25); HULL.push([-25 / hl, 0, 120 / hl, 25 * 120 / hl]); }      // the sloping top: 25 mm at x = 0, 50 mm at x = 120
+  var bb = SIM.bounds; CENTER.set((bb[0][0] + bb[1][0]) / 2, (bb[0][1] + bb[1][1]) / 2, (bb[0][2] + bb[1][2]) / 2);
+  Object.keys(SIM.runs).forEach(function (k) { RUN[k] = decodeRun(SIM.runs[k]); });
+  cands = arr(SIM.first.cands, Float32Array); chosen = arr(SIM.first.chosen, Uint8Array); finalD = arr(SIM.first.final, Float32Array);
+  buildFilm(); initScene(); viewA = new RunView(); viewB = new RunView(); viewA.setRun(RUN.main, RUN.main.sched.film); buildKeys(); bindUI(); applyLang();
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
+  $("#load").hidden = true;
+  if (CH0 > 0 && CH0 < CH.length) time = CH[CH0][0];
+  window.__worms = { hold: function (on) { var was = held; held = on !== false; if (was && !held) requestAnimationFrame(function (n) { last = n; frame(n); }); }, seek: function (t, et) { time = t; if (et !== undefined) explore.t = et; setPlaying(false); frame(0, true); }, T: T, dur: function () { return DUR; }, setLang: function (l) { lang = l; applyLang(); }, explore: explore, clean: function (on) { $("#app").classList.toggle("clean", on !== false); curCh = -1; frame(0, true); } };
+  if (window.__wormSeen === false) held = true;             // off screen: wait
+  requestAnimationFrame(function (n) { last = n; frame(n); });
+}
+function fail(e) { var l = $("#load"); l.className = "err"; l.textContent = "Could not start the 3D view: " + (e && e.message ? e.message : e); }
+$("#load").textContent = TXT.ui[lang].loading;
+Promise.all([fetch("sim_" + VOL + ".json").then(function (r) { return r.json(); }), fetch("mesh_" + VOL + ".json").then(function (r) { return r.json(); })]).then(function (d) { try { start(d); } catch (e) { fail(e); throw e; } }, fail);
+return { vol: VOL, kill: function () { dead = true; if (onKey) window.removeEventListener("keydown", onKey); if (resizeObs) resizeObs.disconnect(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} } };
+}
+// ------------------------------------------------------------------ box or wedge: the page starts the film again on the other volume
+var APP0 = document.getElementById("app").innerHTML, LIVE = null;
+function pick(h) { return h === "#wedge" ? "wedge" : h === "#box" ? "box" : null; }
+function bootWormFilm(vol, ch) {
+  if (LIVE) LIVE.kill();
+  document.getElementById("app").innerHTML = APP0;
+  try { localStorage.setItem("worms-vol", vol); } catch (e) {}
+  try { if (window.self === window.top && location.hash !== "#" + vol) history.replaceState(null, "", "#" + vol); } catch (e) {}
+  LIVE = WormFilm(vol, ch || 0);
+}
+var vol0 = pick(location.hash);
+if (window.IntersectionObserver) new IntersectionObserver(function (en) {   // the film rests while it is scrolled out of view
+  window.__wormSeen = en[en.length - 1].isIntersecting; if (window.__worms) window.__worms.hold(!window.__wormSeen);
+}, { threshold: 0.05 }).observe(document.getElementById("app"));
+if (!vol0) { try { vol0 = pick("#" + localStorage.getItem("worms-vol")); } catch (e) {} }
+bootWormFilm(vol0 || "box", 0);
+window.addEventListener("hashchange", function () { var want = pick(location.hash); if (want && LIVE && want !== LIVE.vol) bootWormFilm(want, 0); });
+})();
+if (window.self === window.top) { var gc = document.createElement("script"); gc.async = true; gc.src = "//gc.zgo.at/count.js"; gc.setAttribute("data-goatcounter", "https://zistudio.goatcounter.com/count"); document.body.appendChild(gc); }
+</script>
+
+</body></html>

@@ -112,3 +112,25 @@
     run();
   });
 })();
+
+// interactive film inside a project page: on a wide screen it loads when it comes into view, on a phone after a tap
+(function () {
+  document.querySelectorAll('.sim-stage').forEach(function (st) {
+    var start = function () {
+      if (st.querySelector('iframe')) return;
+      var f = document.createElement('iframe');
+      f.src = st.getAttribute('data-src');
+      f.title = 'Worm Erosion v3: interactive 3D film';
+      f.allow = 'fullscreen';
+      st.textContent = '';
+      st.appendChild(f);
+    };
+    var b = st.querySelector('.sim-start');
+    if (b) b.addEventListener('click', start);
+    var save = navigator.connection && navigator.connection.saveData;
+    if (!save && 'IntersectionObserver' in window && window.matchMedia('(min-width: 901px) and (hover: hover)').matches) {
+      var o = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { o.disconnect(); start(); } }, { threshold: 0.25 });
+      o.observe(st);
+    }
+  });
+})();
