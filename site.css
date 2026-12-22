@@ -473,3 +473,87 @@ figure.album { display: block; margin: 0; }
   .path .t { font-size: 19px; }
   .path .d { grid-column: 2; }
 }
+
+/* ---------- project pages: section bar, two-column text, large pictures (2026-12-22) ---------- */
+main.project { --wrap: 1600px; --gap: clamp(12px, 1.4vw, 24px); --bar: 48px; padding-top: 0; overflow: clip; }
+@supports not (overflow: clip) { main.project { overflow: visible; } }
+@media (min-width: 901px) { main.project { padding-left: clamp(28px, 4vw, 72px); padding-right: clamp(28px, 4vw, 72px); } }
+main.project .hero img { width: 100%; height: auto; }
+main.project .meta { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px; }
+main.project .p-head { max-width: none; margin-top: clamp(36px, 5vw, 72px); }
+main.project .p-head .display { font-size: clamp(46px, 8vw, 124px); }
+main.project .p-head .subtitle { max-width: 60ch; }
+main.project .p-head .lead { max-width: 62ch; font-size: clamp(19px, 1.9vw, 27px); line-height: 1.45; }
+.site-header { transition: transform .3s ease; }
+.nav-away .site-header { transform: translateY(-110%); }
+.on-project .site-header::before { background: var(--paper); }
+
+/* section bar: stays in view, shows where you are */
+.pnav { position: sticky; top: 0; z-index: 40; display: flex; align-items: stretch; gap: 28px; height: var(--bar); background: var(--paper); border-bottom: 1px solid var(--line);
+  margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding: 0 clamp(20px, 4vw, 72px); transition: top .3s ease; }
+.nav-here .pnav { top: var(--header-h); }
+.pnav-top { flex: none; display: flex; align-items: center; font: 500 18px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.pnav ol { flex: 1; min-width: 0; display: flex; justify-content: flex-end; gap: clamp(14px, 1.7vw, 28px); list-style: none; margin: 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
+.pnav ol::-webkit-scrollbar { display: none; }
+.pnav li { flex: none; }
+.pnav li:first-child { margin-left: auto; }
+.pnav li a { display: flex; align-items: center; gap: 7px; height: 100%; font: 400 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; color: #6b6b6b; border-bottom: 2px solid transparent; }
+.pnav li a:hover { color: var(--ink); }
+.pnav li a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+.pnav-bar { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
+
+/* text: heading on the left, words on the right; the same axis on every section */
+.p-lead, .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 72px); }
+.p-lead .lead { grid-column: 2; max-width: 34em; font-size: clamp(21px, 2.3vw, 34px); line-height: 1.35; }
+main.project .sec { gap: clamp(28px, 3.4vw, 52px); scroll-margin-top: calc(var(--bar) + 1px); }
+main.project > .sec, main.project > .sec + .sec { padding-top: clamp(48px, 5.5vw, 88px); border-top: 1px solid var(--line); }
+main.project > .sec + .sec, main.project > .path + .sec { margin-top: clamp(56px, 7vw, 112px); }
+.sec-head > .sec-title { margin: 0; font-size: clamp(30px, 3.4vw, 52px); }
+.sec-head > .sec-text { grid-column: 2; font-size: 16.5px; line-height: 1.7; max-width: 44em; }
+.sec-head .steps .st-text, .sec-head ul.plain li { font-size: 15px; }
+main.project .sim, main.project .line, main.project .sec-sub { scroll-margin-top: calc(var(--bar) + 1px); }
+
+/* pictures: every picture whole; the pictures of one row share one height */
+.figs.rows { gap: clamp(28px, 3vw, 48px); }
+.row { display: flex; gap: var(--gap); align-items: flex-start; width: 100%; max-width: min(100%, var(--w), calc(94vh * var(--s))); max-width: min(100%, var(--w), calc(94svh * var(--s))); }
+.row > figure { flex: var(--r) 1 0; }
+.row.bleed { max-width: none; width: 100vw; }
+.row.bleed figcaption { padding: 0 clamp(20px, 4vw, 72px); }
+.row img { width: 100%; }
+.sec.split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(24px, 4vw, 72px); align-items: start; }
+.split > .sec-head { grid-template-columns: minmax(0, 1fr); position: sticky; top: calc(var(--bar) + 40px); }
+.split > .sec-head > .sec-text { grid-column: 1; }
+.split .row { max-width: min(100%, var(--w), calc(130vh * var(--s))); }
+.leads-to { max-width: 32em; }
+
+/* end of a project: the neighbours with their pictures, then every project */
+main.project > .pager { margin-top: clamp(72px, 9vw, 140px); padding-top: var(--gap); gap: var(--gap); }
+.pager-img a { align-content: start; gap: 14px; }
+.pager-img img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; filter: grayscale(1); transition: filter .4s ease; }
+.pager-img a:hover img, .pager-img a:focus-visible img { filter: none; }
+.pager-img .t { font-size: clamp(26px, 3.2vw, 48px); }
+.p-index { border-top: 1px solid var(--ink); padding-top: 28px; }
+.p-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 32px 24px; }
+.p-cols .label { margin-bottom: 12px; }
+.p-cols a { display: block; padding: 7px 0; font-size: 14.5px; line-height: 1.4; }
+.p-cols a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.p-cols a[aria-current] { color: var(--fg-3); }
+
+@media (max-width: 900px) {
+  .p-lead, .sec-head, .sec.split { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .p-lead .lead, .sec-head > .sec-text { grid-column: 1; }
+  .split > .sec-head { position: static; }
+  .pnav { gap: 18px; }
+  .pnav-top { display: none; }
+  .pnav ol { justify-content: flex-start; gap: 20px; }
+  .pnav li:first-child { margin-left: 0; }
+  .pager-img { grid-template-columns: 1fr 1fr; }
+  .pager.pager-img a.next { text-align: right; }
+}
+@media (max-width: 700px) {
+  .row { flex-wrap: wrap; max-width: 100%; gap: 22px 10px; }
+  .row > figure { flex: 1 1 100%; }
+  .row.n3 > figure, .row.n4 > figure, .row.n5 > figure { flex: var(--r) 1 38%; }
+  .row.n3 > figure:first-child, .row.n5 > figure:first-child { flex: 1 1 100%; }
+}
+.sec > figure.album { max-width: min(100%, calc(94vh * 1.5)); }
