@@ -185,3 +185,115 @@
     window.addEventListener('load', function () { settle(); setTimeout(settle, 600); });
   }
 })();
+
+// home page
+(function () {
+  // home: two rows of square project tiles, as on ziarch.studio. The projects come from the .slide links below them.
+  // Each tile stays about 10 seconds; then a project that is not on screen takes its place, or it trades places
+  // with another tile. A tile under the mouse stays still.
+  var grid = document.querySelector('.tiles');
+  if (grid) {
+    var STAY = 10000, FADE = 1200;
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var shuffle = function (list) {
+      for (var i = list.length - 1; i > 0; i--) {
+        var r = Math.floor(Math.random() * (i + 1)), t = list[i];
+        list[i] = list[r]; list[r] = t;
+      }
+      return list;
+    };
+    var waiting = shuffle(Array.prototype.map.call(document.querySelectorAll('.slide'), function (a) {
+      return { href: a.getAttribute('href'), name: a.getAttribute('aria-label'), src: a.getAttribute('data-tile') || a.querySelector('img').getAttribute('src') };
+    }));
+    var total = waiting.length, tiles = [], gridSeen = true;
+
+    var preload = function (p, then) {
+      var im = new Image();
+      im.alt = '';
+      im.onload = function () { then(im); };
+      im.onerror = function () { then(null); };
+      im.src = p.src;
+    };
+    var name = function (tile, p) {
+      tile.el.href = p.href;
+      tile.el.setAttribute('aria-label', p.name + ', view project');
+      tile.el.querySelector('.t').textContent = p.name;
+    };
+    var put = function (tile, p, im) {
+      var old = tile.el.querySelectorAll('img');
+      tile.project = p;
+      // the link and the name change halfway through the fade, when the new picture takes over
+      setTimeout(function () { name(tile, p); }, old.length ? FADE / 2 : 0);
+      tile.el.insertBefore(im, tile.el.querySelector('.t-cap'));
+      im.getBoundingClientRect(); // start from transparent, so the fade runs
+      im.classList.add('on');
+      tile.fading = true;
+      setTimeout(function () { old.forEach(function (o) { o.remove(); }); tile.fading = false; }, FADE + 100);
+    };
+    var free = function (tile) {
+      return tiles.indexOf(tile) > -1 && !tile.busy && !tile.fading && !tile.el.matches(':hover') && tile.el !== document.activeElement;
+    };
+    var later = function (tile, wait) {
+      clearTimeout(tile.timer);
+      if (!still) tile.timer = setTimeout(function () { turn(tile); }, wait);
+    };
+    var stay = function () { return STAY * (0.8 + Math.random() * 0.4); };
+    var turn = function (tile) {
+      if (tiles.indexOf(tile) < 0) return;
+      if (!free(tile)) { later(tile, 2500); return; }
+      later(tile, stay());
+      if (!gridSeen || document.visibilityState === 'hidden') return;
+      var others = tiles.filter(function (o) { return o !== tile && free(o); });
+      if (others.length && (!waiting.length || Math.random() < 1 / 3)) {
+        var other = others[Math.floor(Math.random() * others.length)], mine = tile.project, theirs = other.project;
+        tile.busy = other.busy = true;
+        preload(theirs, function (a) {
+          preload(mine, function (b) {
+            tile.busy = other.busy = false;
+            if (a && b && free(tile) && free(other)) { put(tile, theirs, a); put(other, mine, b); later(other, stay()); }
+          });
+        });
+      } else if (waiting.length) {
+        var next = waiting.splice(Math.floor(Math.random() * waiting.length), 1)[0];
+        tile.busy = true;
+        preload(next, function (im) {
+          tile.busy = false;
+          if (!im || !free(tile)) { waiting.push(next); return; }
+          waiting.push(tile.project);
+          put(tile, next, im);
+        });
+      }
+    };
+    // as many squares as fit across at the height the two rows aim for, and never the same project twice
+    var fill = function () {
+      var css = getComputedStyle(grid), gap = parseFloat(css.columnGap);
+      grid.style.height = css.getPropertyValue('--tiles-h');
+      var side = (grid.getBoundingClientRect().height - gap) / 2;
+      grid.style.height = '';
+      var cols = Math.max(1, Math.min(Math.ceil((grid.clientWidth + gap) / (side + gap)), Math.floor(total / 2)));
+      grid.style.setProperty('--cols', cols);
+      while (tiles.length > cols * 2) { var gone = tiles.pop(); clearTimeout(gone.timer); gone.el.remove(); waiting.push(gone.project); }
+      var added = [];
+      while (tiles.length < cols * 2 && waiting.length) {
+        var el = document.createElement('a');
+        el.className = 'tile';
+        el.innerHTML = '<span class="t-cap" aria-hidden="true"><span class="t"></span><span class="v">View Project \u2192</span></span>';
+        grid.appendChild(el);
+        var tile = { el: el, project: waiting.shift() };
+        name(tile, tile.project);
+        tiles.push(tile);
+        added.push(tile);
+      }
+      added.forEach(function (tile) {
+        var p = tile.project;
+        tile.busy = true;
+        preload(p, function (im) { tile.busy = false; if (im) put(tile, p, im); });
+      });
+      // first round: one tile after another, in random order, spread over one stay
+      shuffle(added).forEach(function (tile, k) { later(tile, 2000 + STAY * (k + Math.random() * 0.5) / added.length); });
+    };
+    fill();
+    window.addEventListener('resize', fill);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { gridSeen = en[en.length - 1].isIntersecting; }).observe(grid);
+  }
+})();

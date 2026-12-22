@@ -351,17 +351,36 @@ blockquote.pull cite { display: block; margin-top: 14px; font: 400 10px/1.6 var(
 @media (max-width: 900px) { .albums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; } }
 @media (max-width: 600px) {
   .albums { grid-template-columns: 1fr; gap: 32px; }
-  .slides { padding-top: var(--header-h); }
   .slide .tag { position: static; display: flex; }
   .lightbox { padding-left: 12px; padding-right: 12px; }
 }
 
-/* home: who the site belongs to */
-.slides { position: relative; }
-.home-intro { position: absolute; z-index: 5; top: calc(var(--header-h) + 6px); left: var(--gutter-l); display: grid; gap: 4px; color: #fff; font: 400 11px/1.5 var(--font-mono); letter-spacing: .24em; text-transform: uppercase; text-shadow: 0 1px 10px rgba(0,0,0,.55); pointer-events: none; }
-.home-intro p:last-child { color: #d6d6d6; }
-@media (max-width: 600px) {
-  .home-intro { position: static; padding: 6px var(--gutter-l) 18px; background: var(--ink); text-shadow: none; font-size: 10px; letter-spacing: .2em; }
+/* home: black first screen = a short title and, right under it, two rows of small square project tiles, the same as the
+   strip on ziarch.studio: black and white, colour and name on hover. site.js fills the tiles from the .slide links
+   below and keeps changing them at random, so a new slide joins by itself. */
+.home-top { padding: calc(var(--header-h) + env(safe-area-inset-top, 0px)) 10px 10px; background: var(--ink); color: #fff; }
+.home-intro { display: grid; justify-items: center; gap: 10px; padding: 8px 10px 28px; text-align: center; }
+.home-intro p { font: 400 11px/1.5 var(--font-mono); letter-spacing: .24em; text-transform: uppercase; color: #bdbdbd; }
+/* --cols is set by site.js; --tiles-h is the height the two rows aim for */
+.tiles { --tiles-h: max(280px, calc(100vh - 394px)); display: grid; grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 5px; }
+.tile { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: rgba(255,255,255,.07); color: #fff; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; filter: grayscale(1) contrast(1.04); transition: opacity 1.2s ease, filter .6s ease, transform 1.4s cubic-bezier(.2,.7,.2,1); }
+.tile img.on { opacity: 1; }
+.tile .t-cap { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 5px; padding: 40px 12px 12px; background: linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,0)); opacity: 0; transform: translateY(8px); transition: opacity .35s ease, transform .35s ease; pointer-events: none; }
+.tile .t { font: 600 18px/1.05 var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.tile .v { font: 400 10px/1.4 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+.tile:focus-visible { outline-color: #fff; outline-offset: -2px; }
+.tile:focus-visible img { filter: none; }
+.tile:focus-visible .t-cap { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .tile:hover img { filter: none; transform: scale(1.03); }
+  .tile:hover .t-cap { opacity: 1; transform: none; }
+}
+@media (hover: none) { .tile .t-cap { display: none; } }
+@media (max-width: 1199.98px) { .tiles { --tiles-h: max(280px, 34vh); } }
+@media (max-width: 809.98px) {
+  .home-top { padding-left: 6px; padding-right: 6px; padding-bottom: 6px; }
+  .tiles { --tiles-h: 300px; gap: 6px; }
 }
 
 /* photo grid and self-changing album (project pages) */
