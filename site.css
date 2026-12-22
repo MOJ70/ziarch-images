@@ -576,3 +576,20 @@ main.project > .pager { margin-top: clamp(72px, 9vw, 140px); padding-top: var(--
   .row.n3 > figure:first-child, .row.n5 > figure:first-child { flex: 1 1 100%; }
 }
 .sec > figure.album { max-width: min(100%, calc(94vh * 1.5)); }
+
+/* ---------- night mode: white on black, the black of the home page top (2026-12-22, test on About) ----------
+   One class on <html> turns a page dark: <html lang="en" class="night">. Remove the class to go back to white. */
+.night {
+  --bg: #000000;
+  --fg: #f2f2f2;
+  --fg-2: #bdbdbd;
+  --fg-3: #8c8c8c;
+  --line: #2b2b2b;
+  --ink: #ffffff;
+  --paper: #000000;
+  color-scheme: dark;
+}
+.night .site-header::before { background: linear-gradient(to bottom, rgba(0,0,0,.92), rgba(0,0,0,0)); }
+.night .brand .mark-b { display: none; }
+.night .brand .mark-w { display: block; }
+.night .sub { box-shadow: none; }
