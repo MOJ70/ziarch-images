@@ -1,29 +1,31 @@
 const TEXT = new Set(["h1", "h2", "h3", "h4", "h5", "h6", "p", "ul", "ol", "blockquote", "table"])
 
-// --zi-h is the height of the site header, --zi-b the height of the section bar.
+// --zi-h is the height of the site header, which stays at the top of the window.
+// The section bar therefore stays at the bottom, clear of the logo and near the thumb on a phone.
 const CSS = `
-.zi-pl { --zi-h: 64px; --zi-b: 46px; --zi-gap: clamp(12px, 1.4vw, 24px); padding-left: clamp(6px, 2.4vw, 40px); padding-right: clamp(6px, 2.4vw, 40px); box-sizing: border-box; }
-.zi-bar { --zi-h: 64px; --zi-b: 46px; position: sticky; top: 0; z-index: 3; width: 100%; margin-top: -64px; padding: var(--zi-h) clamp(6px, 2.4vw, 40px) 0; box-sizing: border-box; background: #fff; }
-.zi-bar-in { position: relative; display: flex; align-items: stretch; gap: 28px; height: var(--zi-b); border-bottom: 1px solid rgb(220, 220, 220); font-family: "Switzer", "Inter", sans-serif; }
-.zi-bar button { flex: none; display: flex; align-items: center; gap: 7px; margin: 0; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: rgb(110, 110, 110); font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; cursor: pointer; }
+.zi-pl { --zi-h: 132px; --zi-gap: clamp(12px, 1.4vw, 24px); padding-left: clamp(6px, 2.4vw, 40px); padding-right: clamp(6px, 2.4vw, 40px); box-sizing: border-box; }
+.zi-bar { position: sticky; bottom: 0; z-index: 3; width: 100%; padding: 0 clamp(6px, 2.4vw, 40px); box-sizing: border-box; background: #fff; }
+.zi-bar-in { position: relative; display: flex; align-items: stretch; gap: 28px; height: 50px; border-top: 1px solid rgb(220, 220, 220); font-family: "Switzer", "Inter", sans-serif; }
+.zi-bar button { flex: none; display: flex; align-items: center; gap: 7px; margin: 0; padding: 0; border: 0; border-top: 2px solid transparent; background: none; color: rgb(110, 110, 110); font: inherit; font-size: 13px; line-height: 1; white-space: nowrap; cursor: pointer; }
 .zi-bar button:hover, .zi-bar button[aria-current] { color: rgb(20, 20, 20); }
-.zi-bar button[aria-current] { border-bottom-color: rgb(20, 20, 20); }
+.zi-bar button[aria-current] { border-top-color: rgb(20, 20, 20); }
 .zi-bar button:focus-visible { outline: 2px solid rgb(20, 20, 20); outline-offset: -2px; }
 .zi-bar button span { font-size: 11px; opacity: 0.65; }
 .zi-bar-list { flex: 1; min-width: 0; display: flex; gap: clamp(14px, 1.8vw, 28px); overflow-x: auto; scrollbar-width: none; }
 .zi-bar-list::-webkit-scrollbar { display: none; }
-.zi-bar i { position: absolute; left: 0; bottom: -1px; width: 100%; height: 1px; background: rgb(20, 20, 20); transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
-.zi-pl .zi-sec { display: flex; flex-direction: column; gap: clamp(28px, 3.4vw, 52px); margin-top: clamp(56px, 7vw, 112px); padding-top: clamp(40px, 5vw, 80px); border-top: 1px solid rgb(220, 220, 220); scroll-margin-top: calc(var(--zi-h) + var(--zi-b)); }
+.zi-bar i { position: absolute; left: 0; top: -1px; width: 100%; height: 1px; background: rgb(20, 20, 20); transform: scaleX(var(--p, 0)); transform-origin: 0 0; }
+.zi-pl .zi-sec { display: flex; flex-direction: column; gap: clamp(28px, 3.4vw, 52px); margin-top: clamp(56px, 7vw, 112px); padding-top: clamp(40px, 5vw, 80px); border-top: 1px solid rgb(220, 220, 220); scroll-margin-top: calc(var(--zi-h) - 40px); }
 .zi-pl .zi-sec.zi-first { margin-top: 0; padding-top: 8px; border-top: 0; }
 .zi-pl .zi-sec.zi-sub { margin-top: clamp(40px, 4.5vw, 72px); padding-top: clamp(28px, 3vw, 44px); }
 .zi-pl .zi-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(28px, 4vw, 72px); align-items: start; }
 .zi-pl .zi-head > .zi-title > * { margin: 0; text-align: left; }
-.zi-pl .zi-no { display: block; margin-bottom: 12px; font-family: "Switzer", "Inter", sans-serif; font-size: 13px; font-weight: 400; line-height: 1.2; letter-spacing: 0; text-transform: none; color: rgb(115, 115, 115); }
+.zi-pl .zi-no { display: block; margin: 0 0 12px !important; font-size: 14px !important; line-height: 1.4 !important; letter-spacing: 0.02em !important; text-transform: none !important; color: rgb(115, 115, 115) !important; }
 .zi-pl .zi-words { grid-column: 2; max-width: 760px; }
-.zi-pl .zi-words > :first-child { margin-top: 0; }
+.zi-pl .zi-words > :first-child { margin-top: 0 !important; }
+.zi-pl .zi-words { padding-top: 0; }
 .zi-pl .zi-words p, .zi-pl .zi-words li { font-size: 18px; }
 .zi-pl .zi-figs { display: flex; flex-direction: column; gap: clamp(28px, 3vw, 48px); }
-.zi-pl .zi-row { display: flex; align-items: flex-start; gap: var(--zi-gap); width: 100%; max-width: min(100%, var(--w), calc(94vh * var(--s))); }
+.zi-pl .zi-row { display: flex; align-items: flex-start; gap: var(--zi-gap); width: 100%; max-width: min(100%, var(--w), calc(86vh * var(--s))); }
 .zi-pl .zi-row.zi-piece { max-width: none; }
 .zi-pl .zi-fig { flex: var(--r) 1 0; min-width: 0; margin: 0; }
 .zi-pl .zi-piece .zi-fig { flex: 1 1 100%; }
@@ -31,7 +33,7 @@ const CSS = `
 .zi-pl .zi-cap { margin: 10px 0 0; font-size: 13px; line-height: 1.5; letter-spacing: 0.02em; text-align: left; color: rgb(115, 115, 115); }
 .zi-pl .zi-cap b { margin-right: 8px; font-weight: 500; color: rgb(20, 20, 20); }
 .zi-pl .zi-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: clamp(28px, 4vw, 72px); align-items: start; }
-.zi-pl .zi-split > .zi-head { display: block; position: sticky; top: calc(var(--zi-h) + var(--zi-b) + 32px); }
+.zi-pl .zi-split > .zi-head { display: block; position: sticky; top: var(--zi-h); }
 .zi-pl .zi-split > .zi-head .zi-words { margin-top: 24px; }
 .zi-pl .zi-split .zi-row { max-width: min(100%, var(--w), calc(130vh * var(--s))); }
 .zi-pl .zi-line .zi-words { max-width: none; grid-column: 1 / -1; }
@@ -39,7 +41,7 @@ const CSS = `
 .zi-pl .zi-line ol > li { counter-increment: zi-step; display: block; margin: 0; padding: 14px 0 0; border-top: 1px solid rgb(25, 25, 25); font-size: 15px; }
 .zi-pl .zi-line ol > li::before { content: counter(zi-step, decimal-leading-zero); position: static; display: block; margin: 0 0 10px; font-size: 12px; letter-spacing: 0.08em; color: rgb(115, 115, 115); }
 .zi-pl .zi-line ol > li p { margin: 0; font-size: 15px; line-height: 1.5; }
-.zi-pl .zi-line ol > li strong { display: block; margin-bottom: 4px; font-size: 17px; }
+.zi-pl .zi-line ol > li strong { display: block; margin-bottom: 4px; font-size: 17px; color: rgb(20, 20, 20); }
 .zi-pl .zi-line ol > li { cursor: pointer; }
 .zi-pl .zi-line ol > li:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 1100px) { .zi-pl .zi-line ol { grid-template-columns: repeat(var(--zi-steps, 5), minmax(0, 1fr)); } }
@@ -352,7 +354,7 @@ function SectionBar({ stops }: { stops: Stop[] }) {
             waiting = false
             const box = bar.parentElement?.getBoundingClientRect()
             if (!box) return
-            const edge = bar.offsetHeight + 80
+            const edge = window.innerHeight * 0.45
             const now = stops.reduce((found, s, i) => {
                 const el = document.getElementById(s.id)
                 return el && el.getBoundingClientRect().top <= edge ? i : found
@@ -426,10 +428,10 @@ export function withProjectLayout(Component): ComponentType {
         return (
             <>
                 <style dangerouslySetInnerHTML={{ __html: CSS }} />
-                {stops.length > 2 ? <SectionBar stops={stops} /> : null}
                 <Component {...rest} ref={ref} className={(String(className || "") + " zi-pl").trim()}>
                     {body}
                 </Component>
+                {stops.length > 2 ? <SectionBar stops={stops} /> : null}
             </>
         )
     })
