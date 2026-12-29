@@ -17,6 +17,19 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;500;600&family=Saira+Extra+Condensed:wght@500;600&family=Share+Tech+Mono&family=Vazirmatn:wght@300;400&display=swap">
 <link rel="stylesheet" href="../../site.css?v=20261208a">
+<style>
+.loupe-fig { margin: 0 0 64px; max-width: 760px; }
+.loupe { position: relative; cursor: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.loupe img { display: block; width: 100%; height: auto; pointer-events: none; }
+.loupe:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.loupe .lens { position: absolute; left: 0; top: 0; width: var(--d); height: var(--d); --d: clamp(170px, 34vw, 270px); border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35), 0 12px 34px rgba(0,0,0,.4); background-color: #111; background-repeat: no-repeat; opacity: 0; pointer-events: none; touch-action: none; transition: opacity .16s ease; }
+.loupe.on .lens { opacity: 1; }
+.loupe.touch.on .lens { pointer-events: auto; }
+.loupe-fig figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; margin-top: 14px; }
+.loupe-fig .t { font: 500 13px/1.4 var(--font-body); }
+.loupe-fig .m { font: 400 11px/1.6 var(--font-mono); letter-spacing: .08em; color: var(--fg-2); }
+@media (prefers-reduced-motion: reduce) { .loupe .lens { transition: none; } }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -31,6 +44,13 @@
 </div>
 <main class="wrap page">
   <header class="page-head album-head"><p class="eyebrow"><a href="../../">Artworks</a> / Brass Works</p><h1 class="display">Brass Works</h1><p class="lead">The brass works are made by corrosion: brass plates treated with chemical solutions oxidise into patinas whose colours and textures draw their own patterns. Material: brass. Chemicals: ammonia, salt, vinegar and a few other agents. The works are not fixed: the reaction keeps going, so each piece slowly changes its look over time. The studies began as material swatches for the material suite of the ARC 604 studio and grew into a series in which the reaction itself becomes the image.</p><p class="back"><a href="../../">← All artworks</a></p></header>
+  <figure class="loupe-fig">
+    <div class="loupe" tabindex="0" role="group" aria-label="Magnifier: move over the image, or use the arrow keys, to look closer" data-zoom="../../img/artworks/brass-study-1-october-2025-zoom.jpg">
+      <img src="../../img/artworks/brass-study-1-october-2025.jpg" width="1500" height="2000" alt="Brass Study I, detail, October 2025: pink, green and blue patina on brass">
+      <div class="lens" aria-hidden="true"></div>
+    </div>
+    <figcaption><span class="t">Brass Study I, detail, October 2025</span><span class="m" data-hint>Move over the image to look closer</span></figcaption>
+  </figure>
   <section class="art-section"><div class="masonry"><a class="item" href="../../img/artworks/brass-works-brass-study-02.jpg" data-title="Brass Study I" data-meta="Brass plate, chemical patina · Made October 2025 · Photographed October 2026, one year later">
   <img src="../../img/artworks/brass-works-brass-study-02.jpg" alt="Brass Study I" loading="lazy" decoding="async">
   <span class="cap"><span class="t">Brass Study I</span><span class="m">A01 · Brass plate, chemical patina · Made October 2025 · Photographed October 2026, one year later</span></span>
@@ -65,6 +85,61 @@
   </ul>
 </div></footer>
 <script src="../../site.js?v=20261208a" defer></script>
+<script>
+// magnifier: a round lens follows the mouse; on a phone a tap places it and a drag moves it
+(function () {
+  document.querySelectorAll('.loupe').forEach(function (el) {
+    var lens = el.querySelector('.lens'), base = el.querySelector('img'), Z = 3, x = 0.5, y = 0.5, loaded = false, grab = null;
+    if (window.matchMedia('(hover: none)').matches) {
+      var hint = el.parentNode.querySelector('[data-hint]');
+      if (hint) hint.textContent = 'Tap the image, then drag the lens';
+    }
+    var load = function () {
+      if (loaded) return;
+      loaded = true;
+      lens.style.backgroundImage = 'url("' + base.currentSrc + '")';
+      var im = new Image();
+      im.onload = function () { lens.style.backgroundImage = 'url("' + im.src + '")'; };
+      im.src = el.dataset.zoom;
+    };
+    var draw = function () {
+      var w = el.clientWidth, h = el.clientHeight, r = lens.offsetWidth / 2, b = lens.clientLeft;
+      x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
+      lens.style.transform = 'translate(' + (x * w - r) + 'px,' + (y * h - r) + 'px)';
+      lens.style.backgroundSize = w * Z + 'px ' + h * Z + 'px';
+      lens.style.backgroundPosition = (r - b - x * w * Z) + 'px ' + (r - b - y * h * Z) + 'px';
+    };
+    var at = function (e) { var q = el.getBoundingClientRect(); return [(e.clientX - q.left) / q.width, (e.clientY - q.top) / q.height]; };
+    var show = function (on) { if (on) { load(); draw(); } el.classList.toggle('on', on); };
+    var go = function (p) { x = p[0]; y = p[1]; show(true); };
+    el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { el.classList.remove('touch'); go(at(e)); } });
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'mouse') go(at(e));
+      else if (grab) { var p = at(e); go([p[0] - grab[0], p[1] - grab[1]]); }
+    });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') show(false); });
+    el.addEventListener('click', function (e) {
+      if (e.pointerType === 'mouse' || e.target === lens || !e.detail) return;
+      el.classList.add('touch'); go(at(e));
+    });
+    lens.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      var p = at(e); grab = [p[0] - x, p[1] - y]; lens.setPointerCapture(e.pointerId);
+    });
+    ['pointerup', 'pointercancel'].forEach(function (n) { lens.addEventListener(n, function () { grab = null; }); });
+    document.addEventListener('pointerdown', function (e) { if (!el.contains(e.target)) show(false); });
+    el.addEventListener('focus', function () { if (el.matches(':focus-visible')) show(true); });
+    el.addEventListener('blur', function () { show(false); });
+    el.addEventListener('keydown', function (e) {
+      var k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (e.key === 'Escape') show(false);
+      if (!k) return;
+      e.preventDefault(); go([x + k[0] * 0.03, y + k[1] * 0.03]);
+    });
+    window.addEventListener('resize', function () { if (el.classList.contains('on')) draw(); });
+  });
+})();
+</script>
 <script data-goatcounter="https://zistudio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
